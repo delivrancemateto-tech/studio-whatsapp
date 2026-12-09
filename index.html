@@ -443,12 +443,15 @@ body.sermon-output #sermonOutput{position:fixed;inset:0;display:grid;place-items
 .sermon-audio-effect-status{flex-basis:100%;margin:0;color:#c5cee0;font-size:11px}
 .sermon-instrumental-editor{width:min(100%,720px);margin:0 auto;padding:8px 10px;border:1px solid #39465b;border-radius:10px;background:#111a28;color:#f5f7fb}
 .sermon-instrumental-editor>summary{color:#f2d18f;font-size:12px;font-weight:700;cursor:pointer}
+.sermon-instrumental-help{margin:8px 0;padding:9px 11px;border-left:3px solid #e6c382;border-radius:6px;background:#0b1522;color:#d8dfeb;font-size:12px;line-height:1.5}
+.sermon-instrumental-help p{margin:4px 0 0}
 .sermon-instrumental-controls,.sermon-instrumental-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
 .sermon-instrumental-controls label,.sermon-instrumental-row label{display:grid;gap:3px;color:#d8dfeb;font-size:11px}
 .sermon-instrumental-row{padding:8px;border:1px solid #39465b;border-radius:8px}
 .sermon-instrumental-name{flex:1;min-width:120px;overflow-wrap:anywhere;color:#f2d18f;font-size:12px}
 .sermon-instrumental-row input[type=number]{width:80px}
 .sermon-instrumental-row input[type=range]{width:120px;accent-color:#e6c382}
+.sermon-instrumental-preset{padding:6px 8px;font-size:10px}
 .sermon-instrumental-status{margin:8px 0 0;color:#c5cee0;font-size:11px}
 @media(max-width:600px){.sermon-audio-waveform-controls{flex-wrap:wrap}.sermon-audio-waveform-controls input[type=range]{width:90px}.sermon-audio-waveform-selection{flex-basis:100%}}
 .sermon-video-result{width:min(100%,560px);max-height:30vh;margin:0 auto;border-radius:10px;background:#000}
@@ -1197,8 +1200,11 @@ body[data-sermon-template="foi"] .sermon-output-help{display:none}
         </div>
       </details>
       <details id="sermonInstrumentalEditor" class="sermon-instrumental-editor">
-        <summary>Instrumentaux — mixage avec la voix</summary>
-        <p class="sermon-audio-waveform-help">Ajoute plusieurs pistes et règle leur début, leur fin (en secondes de vidéo) et leur volume. Elles se répètent automatiquement dans leur intervalle, s’atténuent sous la voix et reviennent dans les pauses. La fin « 0 » signifie jusqu’à la fin de la vidéo. Les originaux restent intacts.</p>
+        <summary>Musique de fond pour la vidéo</summary>
+        <div class="sermon-instrumental-help">
+          <strong>Pour l’ajouter :</strong> choisissez un fichier audio, puis cliquez sur « Ajouter l’instrumental ». Par défaut, il accompagne toute la vidéo et se répète si nécessaire.
+          <p><strong>Mixage automatique :</strong> pendant la voix, la musique baisse à environ un quart du volume choisi; dans les pauses, elle retrouve ce volume. Pour un fond discret, commencez à 20 %. L’audio original de la prédication reste intact.</p>
+        </div>
         <div class="sermon-instrumental-controls">
           <label for="sermonInstrumentalFile">Choisir un fichier audio<input id="sermonInstrumentalFile" type="file" accept="audio/*"></label>
           <button id="addSermonInstrumental" type="button">Ajouter l’instrumental</button>
@@ -2530,14 +2536,15 @@ function renderSermonInstrumentals(){
  for(const track of cleanSermonInstrumentalSegments(sermonState.instrumentalSegments)){
   const row=document.createElement('div');row.className='sermon-instrumental-row';row.dataset.instrumentalId=track.id;
   const name=document.createElement('strong');name.className='sermon-instrumental-name';name.textContent=track.fileName;row.append(name);
-  for(const[field,label,value]of[['startMs','Début (s)',(track.startMs/1000).toFixed(1)],['endMs','Fin (s), 0 = fin vidéo',track.endMs?(track.endMs/1000).toFixed(1):'0']]){
+  for(const[field,label,value]of[['startMs','Début dans la vidéo (s)',(track.startMs/1000).toFixed(1)],['endMs','Fin dans la vidéo (s), 0 = jusqu’au bout',track.endMs?(track.endMs/1000).toFixed(1):'0']]){
    const wrapper=document.createElement('label');wrapper.textContent=label;
    const input=document.createElement('input');input.type='number';input.min='0';input.step='0.1';input.value=value;input.dataset.instrumentalField=field;input.setAttribute('aria-label',`${label} pour ${track.fileName}`);
    wrapper.append(input);row.append(wrapper);
   }
-  const volumeLabel=document.createElement('label');volumeLabel.textContent='Niveau instrumental';
+  const volumeLabel=document.createElement('label');volumeLabel.textContent='Volume pendant les pauses';
   const volume=document.createElement('input');volume.type='range';volume.min='0';volume.max='100';volume.step='5';volume.value=String(track.volume);volume.dataset.instrumentalField='volume';volume.setAttribute('aria-label',`Niveau de ${track.fileName}`);
   const volumeValue=document.createElement('output');volumeValue.textContent=`${track.volume} %`;volumeLabel.append(volume,volumeValue);row.append(volumeLabel);
+  const quietPreset=document.createElement('button');quietPreset.type='button';quietPreset.className='sermon-instrumental-preset';quietPreset.textContent='Fond discret · 20 %';quietPreset.setAttribute('aria-label',`Régler ${track.fileName} à un volume de fond discret, 20 %`);row.append(quietPreset);
   const remove=document.createElement('button');remove.type='button';remove.className='danger';remove.textContent='Retirer';remove.setAttribute('aria-label',`Retirer l’instrumental ${track.fileName}`);row.append(remove);list.append(row);
   const locked=sermonAudioEditing||sermonAudioStarting||sermonVideoExporting;
   row.querySelectorAll('input,button').forEach(control=>control.disabled=locked);
@@ -2558,6 +2565,7 @@ function renderSermonInstrumentals(){
    input.addEventListener('input',()=>{if(input.dataset.instrumentalField==='volume')volumeValue.textContent=`${input.value} %`;});
    input.addEventListener('change',()=>void saveField(input.dataset.instrumentalField,input));
   });
+  quietPreset.onclick=()=>{volume.value='20';volumeValue.textContent='20 %';void saveField('volume',volume);};
   remove.onclick=async()=>{
    sermonState.instrumentalSegments=cleanSermonInstrumentalSegments(sermonState.instrumentalSegments).filter(item=>item.id!==track.id);
    if(await persistSermonState()){$('sermonInstrumentalStatus').textContent=`« ${track.fileName} » a été retiré du mixage.`;renderSermonInstrumentals();}
