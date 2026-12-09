@@ -425,6 +425,8 @@ body.sermon-output #sermonOutput{position:fixed;inset:0;display:grid;place-items
 .sermon-audio-player{display:flex;align-items:center;gap:10px;min-width:0;padding:4px 8px;border:1px solid #ffffff24;border-radius:8px;background:#1a2534}
 .sermon-audio-player[hidden]{display:none}
 .sermon-audio-play{flex:none;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:#e6c382;color:#142033;font-size:18px;font-weight:800;cursor:pointer}
+.sermon-mix-preview{display:block;width:min(100%,520px);margin:4px auto;accent-color:#e6c382}
+.sermon-mix-preview[hidden]{display:none}
 .sermon-audio-wave-track{position:relative;flex:1;min-width:0}
 .sermon-audio-wave-track canvas{display:block;width:100%;height:38px;border-radius:5px;touch-action:none;cursor:crosshair}
 .sermon-audio-playhead{position:absolute;top:50%;left:0;width:11px;height:11px;border:2px solid #b8ecff;border-radius:50%;background:#35b9e8;box-shadow:0 0 7px #35b9e8aa;transform:translate(-50%,-50%);pointer-events:none}
@@ -1109,7 +1111,7 @@ body[data-sermon-template="foi"] .sermon-output-help{display:none}
           <div class="row"><button id="openSermonTeleprompter" type="button">📖 Ouvrir les écrans privé + public</button></div>
           <details class="sermon-info-tip sermon-editor-info">
             <summary aria-label="Aide sur la navigation du téléprompteur" title="Aide du téléprompteur"><span aria-hidden="true">!</span></summary>
-            <div class="sermon-info-tip-popover" role="tooltip">Les flèches du téléprompteur passent entre les textes privés associés. Chaque public doit être suivi d’au moins un privé ; les publics sans privé sont sautés automatiquement. Hors live, le téléprompteur réunit les deux écrans. En live, ouvre l’écran public séparément et partage cette fenêtre seule ; deux fenêtres suffisent, sans second moniteur.</div>
+            <div class="sermon-info-tip-popover" role="tooltip">Les flèches du téléprompteur passent entre les textes privés associés. Les publics sans texte privé sont normalement sautés ; si tu sélectionnes un public qui contient un enregistrement, son onde reste accessible dans le téléprompteur. Après un transfert audio, la diapositive cible s’ouvre automatiquement. Hors live, le téléprompteur réunit les deux écrans. En live, ouvre l’écran public séparément et partage cette fenêtre seule ; deux fenêtres suffisent, sans second moniteur.</div>
           </details>
           <p class="hint" id="sermonStatus" role="status"></p>
         </div>
@@ -1186,12 +1188,14 @@ body[data-sermon-template="foi"] .sermon-output-help{display:none}
       <audio id="sermonTeleprompterAudio" class="sermon-teleprompter-audio" preload="metadata" hidden></audio>
       <div id="sermonAudioPlayer" class="sermon-audio-player" hidden>
         <button id="sermonAudioPlayPause" class="sermon-audio-play" type="button" aria-label="Lire l’enregistrement" title="Lire l’enregistrement">▶</button>
+        <button id="previewSermonSlideMix" type="button" disabled title="Préparer et écouter la voix avec l’instrumental">♫ Voix + musique</button>
         <div class="sermon-audio-wave-track">
           <canvas id="sermonAudioWaveform" width="1200" height="120" role="slider" tabindex="0" aria-label="Onde audio. Cliquez pour écouter à cet endroit, ou glissez pour sélectionner une zone à couper." aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
           <span id="sermonAudioPlayhead" class="sermon-audio-playhead" aria-hidden="true"></span>
           <div class="sermon-audio-time"><span id="sermonAudioCurrentTime">0:00</span><span id="sermonAudioDurationText">0:00</span></div>
         </div>
       </div>
+      <audio id="sermonSlideMixPreviewAudio" class="sermon-mix-preview" controls preload="metadata" hidden aria-label="Préécoute voix et musique de la diapositive active"></audio>
       <details id="sermonAudioWaveformEditor" class="sermon-audio-waveform-editor" aria-label="Éditer l’enregistrement audio" hidden>
         <summary>Onde audio — sélectionner et couper les silences</summary>
         <div class="sermon-audio-waveform-content">
@@ -1218,11 +1222,14 @@ body[data-sermon-template="foi"] .sermon-output-help{display:none}
         <summary>Musique de fond pour la vidéo</summary>
         <div class="sermon-instrumental-help">
           <strong>Pour l’ajouter :</strong> choisissez un fichier audio, puis cliquez sur « Ajouter l’instrumental ». Par défaut, il accompagne toute la vidéo et se répète si nécessaire.
-          <p><strong>Mixage automatique :</strong> pendant la voix, la musique baisse à environ un quart du volume choisi; dans les pauses, elle retrouve ce volume. Pour un fond discret, commencez à 20 %. L’audio original de la prédication reste intact.</p>
+          <p><strong>Mixage automatique :</strong> la musique reste sous la voix et ne la remplace pas. Elle baisse à environ 45 % du niveau choisi pendant la voix, puis remonte pendant les pauses. La voix n’est pas diminuée. Le niveau proposé pour un nouvel instrumental est 35 %.</p>
         </div>
         <div class="sermon-global-timeline" aria-label="Montage audio complet de la vidéo">
           <div class="sermon-global-timeline-header"><strong>Timeline complète : voix + instrumentaux</strong><span id="sermonGlobalTimelineDuration">Calcul de la durée…</span></div>
           <canvas id="sermonGlobalTimelineWaveform" width="1200" height="100" role="img" aria-label="Onde vocale assemblée et plages de musique sur toute la vidéo"></canvas>
+          <button id="previewSermonGlobalMix" type="button" class="primary">▶ Préparer et écouter le rendu complet</button>
+          <audio id="sermonGlobalMixPreviewAudio" class="sermon-mix-preview" controls preload="metadata" hidden aria-label="Préécoute du mix complet voix et musique"></audio>
+          <p id="sermonMixPreviewStatus" class="sermon-global-timeline-note" role="status" aria-live="polite"></p>
           <p id="sermonGlobalTimelineStatus" class="sermon-global-timeline-note" role="status" aria-live="polite">Chaque narration est regroupée ici dans l’ordre de la vidéo. Les pistes musicales se règlent sur cette timeline, pas diapositive par diapositive.</p>
         </div>
         <div class="sermon-instrumental-controls">
@@ -1230,7 +1237,7 @@ body[data-sermon-template="foi"] .sermon-output-help{display:none}
           <button id="addSermonInstrumental" type="button">Ajouter l’instrumental</button>
         </div>
         <div id="sermonInstrumentalList" aria-label="Pistes instrumentales"></div>
-        <audio id="sermonInstrumentalPreviewAudio" preload="metadata" hidden></audio>
+        <audio id="sermonInstrumentalPreviewAudio" class="sermon-mix-preview" controls preload="metadata" hidden aria-label="Préécoute de l’instrumental seul"></audio>
         <p id="sermonInstrumentalStatus" class="sermon-instrumental-status" role="status" aria-live="polite"></p>
       </details>
       <video id="sermonVideoResult" class="sermon-video-result" controls playsinline hidden></video>
@@ -1312,7 +1319,7 @@ const SERMON_FOI_SYMBOLS=['♥','✦','✧','☼','⚓','☨','⛛','▲','⚘',
 const SERMON_FOI_DEFAULT_SYMBOL='•';
 const SERMON_TEMPLATE_NAMES={classic:'Classique — nuit et or',parchment:'Parchemin — citation élégante',ornate:'Citation fleurie — ivoire et sépia',scripture:'Bible — parchemin surligné',medallion:'Médaillon — citation encadrée',minimal:'Minimaliste — typographie épurée',diagonal:'Veillez et priez — diagonale claire',teal:'Turquoise — titre monumental',ochre:'Ocre — lecture chaleureuse',emerald:'Émeraude — méditation',purple:'Violet — affirmation forte',photo:'Lumière — espérance dramatique',bible:'Bible et prière — clair-obscur',sunset:'Ciel du soir — dégradé doux','tdg-frame':'Cadre doré — croix et Bible','tdg-ciel':'Ciel céleste — croix lumineuse','tdg-trone':'Trône céleste — Bible ouverte',foi:'Foi sereine — brun et ivoire'};
 let sermonState={id:'',title:'',titleKind:'Thème',slides:[],currentIndex:0,queuedSlideId:'',theme:{...DEFAULT_SERMON_THEME},fontScale:1,highlightColor:'orange',audioSpeed:1,instrumentalSegments:[],contextTranslation:'fra_lsg'},sermonSaveTimer=null,sermonChannel=null,editingSermonSlideId=null,sermonBibleVerseRequests=new Map(),sermonMicStream=null,sermonAudioRecorder=null,sermonAudioStarting=false,sermonAudioEditing=false,sermonAudioSamples=[],sermonAudioContext=null,sermonAudioPlaybackContext=null,sermonAudioPlaybackSource=null,sermonAudioPlaybackGain=null,sermonAudioProcessor=null,sermonAudioSampleRate=16000,sermonAudioStartedAt=0,sermonAudioElapsedMs=0,sermonAudioTimer=null,sermonAudioUrl=null,sermonAudioPlaybackSlideId='',sermonAudioWaveform=null,sermonAudioWaveformPointer=null,sermonAudioPreviewSelectionEndMs=null,sermonAudioPlayheadFrame=null,sermonVideoUrl=null,sermonPresentationWindow=null,sermonTeleprompterRenderId=0,sermonVideoReadyResolver=null,sermonVideoExporting=false,sermonVideoExportNavigating=false,sermonMediabunnyPromise=null;
-let sermonGlobalTimelineState=null,sermonGlobalTimelineRequest=0,sermonInstrumentalWaveformPointer=null,sermonInstrumentalPreviewUrl='',sermonInstrumentalPreviewEndMs=null,sermonInstrumentalPreviewFrame=null;
+let sermonGlobalTimelineState=null,sermonGlobalTimelineRequest=0,sermonInstrumentalWaveformPointer=null,sermonInstrumentalPreviewUrl='',sermonInstrumentalPreviewEndMs=null,sermonInstrumentalPreviewFrame=null,sermonGlobalMixPreviewRequest=0,sermonGlobalMixPreviewUrl='',sermonSlideMixPreviewUrl='',sermonGlobalMixPreviewBuilding=false;
 const sermonGlobalWaveformCache=new Map(),sermonInstrumentalWaveforms=new Map();
 const setStatus=t=>$('status').textContent=t;
 function cleanSermonTitleKind(value){return String(value||'').trim().slice(0,40)||'Thème';}
@@ -2408,7 +2415,7 @@ function renderSermonTeleprompter({preserveStatus=false}={}){
  renderSermonInstrumentals();
  renderTeleprompterPublicPreview();
  renderSermonTemplateRail();
- const renderId=++sermonTeleprompterRenderId,slide=sermonState.slides[sermonState.currentIndex];$('sermonAudioPlayer').hidden=true;$('sermonAudioWaveformEditor').hidden=true;sermonAudioWaveform=null;sermonAudioWaveformPointer=null;$('undoSermonAudioEdit').hidden=true;$('removeSermonAudioSelection').disabled=true;$('moveSermonAudioSelection').disabled=true;
+ const renderId=++sermonTeleprompterRenderId,slide=sermonState.slides[sermonState.currentIndex];$('sermonAudioPlayer').hidden=true;$('sermonSlideMixPreviewAudio').pause();$('sermonSlideMixPreviewAudio').removeAttribute('src');$('sermonSlideMixPreviewAudio').load();$('sermonSlideMixPreviewAudio').hidden=true;if(sermonSlideMixPreviewUrl)URL.revokeObjectURL(sermonSlideMixPreviewUrl);sermonSlideMixPreviewUrl='';$('sermonAudioWaveformEditor').hidden=true;$('previewSermonSlideMix').disabled=true;sermonAudioWaveform=null;sermonAudioWaveformPointer=null;$('undoSermonAudioEdit').hidden=true;$('removeSermonAudioSelection').disabled=true;$('moveSermonAudioSelection').disabled=true;
  if(!slide){
   $('sermonTeleprompterHeading').textContent='Aucune diapositive';$('sermonTeleprompterKind').textContent='ÉCRAN PRIVÉ · VOUS SEUL';$('sermonTeleprompterReference').textContent='';$('sermonTeleprompterBody').textContent='Ajoute des diapositives à ta prédication avant de lancer le téléprompteur.';$('sermonTeleprompterPrivateNote').hidden=true;$('sermonTeleprompterPage').textContent='0 / 0';$('sermonAudioPlayer').hidden=true;$('sermonTeleprompterAudio').hidden=true;$('sermonTeleprompterAudioDuration').hidden=true;$('pauseSermonAudio').hidden=true;$('recordSermonAudio').disabled=true;$('sermonVideoFormat').disabled=true;$('exportSermonVideo').disabled=true;$('removeSermonTeleprompterSlide').disabled=true;$('removeSermonTeleprompterPublicSlide').disabled=true;$('closeSermonTeleprompter').disabled=sermonVideoExporting;return;
  }
@@ -2446,7 +2453,7 @@ function renderSermonTeleprompter({preserveStatus=false}={}){
    audio.hidden=true;$('sermonAudioPlayer').hidden=true;
    if(!preserveStatus)$('sermonTeleprompterStatus').textContent=`Cette ancienne piste n’est pas lisible par ce navigateur. Clique sur le micro pour la réenregistrer dans un format compatible.`;
   }else{
-   sermonAudioUrl=URL.createObjectURL(segment.blob);audio.onerror=()=>{if(renderId!==sermonTeleprompterRenderId)return;audio.hidden=true;$('sermonAudioPlayer').hidden=true;$('sermonTeleprompterStatus').textContent='La piste audio est illisible. Réenregistre cette diapositive pour créer une nouvelle piste compatible.';};audio.src=sermonAudioUrl;audio.hidden=true;audio.load();$('sermonAudioPlayer').hidden=false;updateSermonAudioPlayer();
+   sermonAudioUrl=URL.createObjectURL(segment.blob);audio.onerror=()=>{if(renderId!==sermonTeleprompterRenderId)return;audio.hidden=true;$('sermonAudioPlayer').hidden=true;$('sermonTeleprompterStatus').textContent='La piste audio est illisible. Réenregistre cette diapositive pour créer une nouvelle piste compatible.';};audio.src=sermonAudioUrl;audio.hidden=true;audio.load();$('sermonAudioPlayer').hidden=false;$('previewSermonSlideMix').disabled=false;updateSermonAudioPlayer();
    if(!preserveStatus)$('sermonTeleprompterStatus').textContent=`Audio de la diapositive ${playbackSlideIndex+1} prêt à l’écoute.`;
    void renderSermonAudioWaveform(segment,playbackSlideId,renderId,segments).catch(error=>{if(renderId!==sermonTeleprompterRenderId)return;$('sermonAudioWaveformEditor').hidden=true;$('sermonTeleprompterStatus').textContent=`La piste se lit, mais son onde ne peut pas être préparée : ${error.message}`;});
   }
@@ -2670,6 +2677,7 @@ async function decodeSermonTimelinePeaks(segment){
 }
 function updateSermonGlobalTimelineControls(){
  const durationMs=Math.max(0,sermonGlobalTimelineState?.durationMs||0),locked=sermonAudioEditing||sermonAudioStarting||sermonAudioRecorder||sermonVideoExporting;
+ $('previewSermonGlobalMix').disabled=!sermonGlobalTimelineState?.segments?.length||locked||sermonGlobalMixPreviewBuilding;
  document.querySelectorAll('#sermonInstrumentalList [data-instrumental-field="startMs"],#sermonInstrumentalList [data-instrumental-field="endMs"]').forEach(input=>{
   const track=sermonState.instrumentalSegments.find(item=>item.id===input.closest('.sermon-instrumental-row')?.dataset.instrumentalId);if(!track)return;
   const maxDuration=Math.max(1,Math.floor(durationMs));
@@ -2803,6 +2811,7 @@ function setSermonInstrumentalSourceSelection(trackId,startMs,endMs){
 }
 function stopSermonInstrumentalPreview(){
  const audio=$('sermonInstrumentalPreviewAudio');audio.pause();audio.ontimeupdate=null;audio.onended=null;audio.onerror=null;audio.removeAttribute('src');audio.load();
+ audio.hidden=true;
  if(sermonInstrumentalPreviewFrame!==null){cancelAnimationFrame(sermonInstrumentalPreviewFrame);sermonInstrumentalPreviewFrame=null;}
  if(sermonInstrumentalPreviewUrl)URL.revokeObjectURL(sermonInstrumentalPreviewUrl);
  sermonInstrumentalPreviewUrl='';sermonInstrumentalPreviewEndMs=null;
@@ -2819,7 +2828,7 @@ async function previewSermonInstrumentalSelection(trackId){
  const track=cleanSermonInstrumentalSegments(sermonState.instrumentalSegments).find(item=>item.id===trackId);if(!track)return;
  const audio=$('sermonInstrumentalPreviewAudio');stopSermonInstrumentalPreview();
  try{
-  sermonInstrumentalPreviewUrl=URL.createObjectURL(track.blob);audio.src=sermonInstrumentalPreviewUrl;audio.load();
+  sermonInstrumentalPreviewUrl=URL.createObjectURL(track.blob);audio.src=sermonInstrumentalPreviewUrl;audio.hidden=false;audio.load();
   if(audio.readyState<1)await new Promise((resolve,reject)=>{audio.onloadedmetadata=resolve;audio.onerror=()=>reject(Error('Le fichier ne peut pas être lu par ce navigateur.'));});
   audio.currentTime=state.selectionStartMs/1000;sermonInstrumentalPreviewEndMs=state.selectionEndMs;
   audio.ontimeupdate=()=>{if(sermonInstrumentalPreviewEndMs!==null&&audio.currentTime*1000>=sermonInstrumentalPreviewEndMs)stopSermonInstrumentalPreview();};
@@ -2827,7 +2836,24 @@ async function previewSermonInstrumentalSelection(trackId){
   await audio.play();
   updateSermonInstrumentalPreviewEnd();
   $('sermonInstrumentalStatus').textContent=`Écoute de la sélection de « ${track.fileName} ».`;
- }catch(error){stopSermonInstrumentalPreview();$('sermonInstrumentalStatus').textContent=`Lecture de la sélection impossible : ${error.message}`;}
+ }catch(error){
+  if(error.name==='NotAllowedError'&&audio.src){$('sermonInstrumentalStatus').textContent='Sélection prête. Clique sur ▶ dans le lecteur audio pour commencer.';return;}
+  stopSermonInstrumentalPreview();$('sermonInstrumentalStatus').textContent=`Lecture de la sélection impossible : ${error.message}`;
+ }
+}
+async function previewSermonInstrumentalTrack(trackId){
+ const track=cleanSermonInstrumentalSegments(sermonState.instrumentalSegments).find(item=>item.id===trackId);if(!track)return;
+ const audio=$('sermonInstrumentalPreviewAudio');stopSermonInstrumentalPreview();
+ try{
+  sermonInstrumentalPreviewUrl=URL.createObjectURL(track.blob);audio.src=sermonInstrumentalPreviewUrl;audio.hidden=false;audio.load();
+  if(audio.readyState<1)await new Promise((resolve,reject)=>{audio.onloadedmetadata=resolve;audio.onerror=()=>reject(Error('Le fichier ne peut pas être lu par ce navigateur.'));});
+  audio.onended=stopSermonInstrumentalPreview;
+  await audio.play();
+  $('sermonInstrumentalStatus').textContent=`Écoute de l’instrumental seul : « ${track.fileName} ».`;
+ }catch(error){
+  if(error.name==='NotAllowedError'&&audio.src){$('sermonInstrumentalStatus').textContent='Instrumental prêt. Clique sur ▶ dans le lecteur audio pour commencer.';return;}
+  stopSermonInstrumentalPreview();$('sermonInstrumentalStatus').textContent=`Lecture de l’instrumental impossible : ${error.message}`;
+ }
 }
 async function cutSermonInstrumentalSelection(trackId){
  const state=getSermonInstrumentalWaveformState(trackId),selectionEndMs=state?.selectionEndMs||0,selectionStartMs=state?.selectionStartMs||0;
@@ -2858,6 +2884,7 @@ function renderSermonInstrumentals(options={}){
  for(const track of tracks){
   const row=document.createElement('div');row.className='sermon-instrumental-row';row.dataset.instrumentalId=track.id;
   const name=document.createElement('strong');name.className='sermon-instrumental-name';name.textContent=track.fileName;row.append(name);
+  const soloPreview=document.createElement('button');soloPreview.type='button';soloPreview.textContent='▶ Écouter l’instrumental seul';soloPreview.setAttribute('aria-label',`Écouter l’instrumental seul : ${track.fileName}`);soloPreview.onclick=()=>void previewSermonInstrumentalTrack(track.id);row.append(soloPreview);
   const timelineDuration=sermonGlobalTimelineState?.durationMs||0;
   for(const[field,label,value]of[['startMs','Début global',Math.min(track.startMs,timelineDuration)],['endMs','Fin globale',track.endMs||timelineDuration]]){
    const wrapper=document.createElement('label');wrapper.textContent=label;
@@ -2865,7 +2892,7 @@ function renderSermonInstrumentals(options={}){
    const output=document.createElement('output');output.textContent=field==='endMs'&&!track.endMs&&timelineDuration?`Fin · ${formatSermonAudioDuration(timelineDuration)}`:formatSermonAudioDuration(value);
    wrapper.append(input,output);row.append(wrapper);
   }
-  const volumeLabel=document.createElement('label');volumeLabel.textContent='Volume pendant les pauses';
+  const volumeLabel=document.createElement('label');volumeLabel.textContent='Volume de fond';
   const volume=document.createElement('input');volume.type='range';volume.min='0';volume.max='100';volume.step='1';volume.value=String(track.volume);volume.dataset.instrumentalField='volume';volume.setAttribute('aria-label',`Niveau de ${track.fileName}`);
   const volumeValue=document.createElement('output');volumeValue.textContent=`${track.volume} %`;volumeLabel.append(volume,volumeValue);row.append(volumeLabel);
   const quietPreset=document.createElement('button');quietPreset.type='button';quietPreset.className='sermon-instrumental-preset';quietPreset.textContent='Fond discret · 20 %';quietPreset.setAttribute('aria-label',`Régler ${track.fileName} à un volume de fond discret, 20 %`);row.append(quietPreset);
@@ -2983,7 +3010,7 @@ async function addSermonInstrumental(){
   const AudioContextConstructor=window.AudioContext||window.webkitAudioContext;if(!AudioContextConstructor)throw Error('La lecture des fichiers audio n’est pas prise en charge dans ce navigateur.');
   audioContext=new AudioContextConstructor();const decoded=await audioContext.decodeAudioData(await file.arrayBuffer());
   if(!decoded.length||!decoded.duration)throw Error('Le fichier instrumental est vide ou illisible.');
-  const id=crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(36).slice(2)}`,next=[...cleanSermonInstrumentalSegments(sermonState.instrumentalSegments),{id,fileName:file.name||'Instrumental',blob:file,mimeType:file.type||'audio/wav',startMs:0,endMs:0,volume:18,sourceCuts:[]}];
+  const id=crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(36).slice(2)}`,next=[...cleanSermonInstrumentalSegments(sermonState.instrumentalSegments),{id,fileName:file.name||'Instrumental',blob:file,mimeType:file.type||'audio/wav',startMs:0,endMs:0,volume:35,sourceCuts:[]}];
   sermonState.instrumentalSegments=next;
   if(!await persistSermonState())throw Error('Le fichier a été décodé, mais sa sauvegarde dans la prédication a échoué.');
   input.value='';$('sermonInstrumentalStatus').textContent=`« ${file.name} » ajouté. Par défaut, il couvre toute la vidéo; règle son début et sa fin pour le placer dans une partie précise.`;
@@ -3114,7 +3141,7 @@ async function moveSermonAudioSelection(){
  if(!confirm(`Déplacer ${formatSermonAudioSelectionTime(state.selectionStartMs)}–${formatSermonAudioSelectionTime(state.selectionEndMs)} vers la diapositive ${sourceIndex+2} ? Cette portion sera retirée de la piste actuelle. La diapositive cible doit être vide. Fais d’abord une sauvegarde JSON si tu veux garder une copie indépendante.`))return;
  sermonAudioEditing=true;sermonAudioPreviewSelectionEndMs=null;
  $('sermonTeleprompterAudio').pause();['recordSermonAudio','removeSermonAudio','exportSermonVideo','previousTeleprompterSlide','nextTeleprompterSlide','removeSermonTeleprompterSlide','removeSermonTeleprompterPublicSlide','closeSermonTeleprompter','previewSermonAudioSelection','removeSermonAudioSelection','moveSermonAudioSelection','undoSermonAudioEdit','sermonAudioCutStart','sermonAudioCutEnd'].forEach(id=>$(id).disabled=true);
- let audioContext;
+ let audioContext,targetIndexToShow=-1;
  try{
   const segments=await readSermonAudioSegments(sermonState.id),segment=segments.find(item=>item.slideId===state.slideId);
   if(!segment||segment.updatedAt!==state.updatedAt||segment.blob?.size!==state.blob.size||segment.blob?.type!==state.blob.type)throw Error('La piste a changé depuis le chargement de l’onde. Recharge le téléprompteur avant le transfert.');
@@ -3146,11 +3173,14 @@ async function moveSermonAudioSelection(){
    updated.push({slideId:targetSlide.id,blob:targetBlob,mimeType:targetBlob.type,durationMs:targetDurationMs,volumeRanges:targetVolumeRanges,speedRanges:targetSpeedRanges,moveSourceSlideId:state.slideId,updatedAt});
    return updated;
   });
-  sermonAudioPlaybackSlideId=state.slideId;$('sermonTeleprompterStatus').textContent=`Sélection transférée vers la diapositive ${sourceIndex+2}. Tu peux annuler le transfert depuis l’une des deux diapositives tant qu’elles n’ont pas été modifiées.`;
+  targetIndexToShow=sourceIndex+1;$('sermonTeleprompterStatus').textContent=`Sélection transférée vers la diapositive ${targetIndexToShow+1}. Son onde est affichée ; tu peux annuler le transfert tant que les pistes n’ont pas été modifiées.`;
  }catch(error){$('sermonTeleprompterStatus').textContent=`Impossible de transférer cette sélection : ${error.message}`;}
  finally{
   if(audioContext&&audioContext.state!=='closed')try{await audioContext.close();}catch(error){console.error('Fermeture du contexte audio impossible.',error);}
-  sermonAudioEditing=false;renderSermonTeleprompter({preserveStatus:true});
+  sermonAudioEditing=false;
+  if(targetIndexToShow>=0){
+   sermonAudioPlaybackSlideId='';selectSermonSlide(targetIndexToShow);sermonAudioPlaybackSlideId=sermonState.slides[targetIndexToShow]?.id||'';renderSermonTeleprompter({preserveStatus:true});
+  }else renderSermonTeleprompter({preserveStatus:true});
  }
 }
 async function undoSermonAudioEdit(){
@@ -3386,7 +3416,7 @@ function mixSermonInstrumentals(audioContext,voiceBuffer,instrumentals,timelineS
  for(let windowStart=0;windowStart<voice.length;windowStart+=windowSize){
   const windowEnd=Math.min(voice.length,windowStart+windowSize);let energy=0;
   for(let frame=windowStart;frame<windowEnd;frame++)energy+=voice[frame]*voice[frame];
-  const active=Math.sqrt(energy/(windowEnd-windowStart))>=.012,targetDuck=active?0.25:1,coefficient=active?attack:release;
+  const active=Math.sqrt(energy/(windowEnd-windowStart))>=.012,targetDuck=active?0.45:1,coefficient=active?attack:release;
   for(let frame=windowStart;frame<windowEnd;frame++){
    duckState.value=targetDuck+(duckState.value-targetDuck)*coefficient;
    const timeSeconds=timelineStartSeconds+frame/sampleRate;let music=0,activeTracks=0;
@@ -3406,6 +3436,67 @@ function mixSermonInstrumentals(audioContext,voiceBuffer,instrumentals,timelineS
   }
  }
  return mixed;
+}
+async function createSermonMixPreviewBlob(slideId=''){
+ const AudioContextConstructor=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextConstructor)throw Error('La préécoute du mix n’est pas prise en charge dans ce navigateur.');
+ const segments=await readSermonAudioSegments(sermonState.id),segmentBySlide=new Map(segments.filter(item=>item?.blob instanceof Blob&&item.blob.size>0).map(item=>[item.slideId,item])),playlist=sermonState.slides.map((slide,index)=>({slide,index,segment:segmentBySlide.get(slide.id)})).filter(item=>item.segment);
+ if(!playlist.length)throw Error('Aucun enregistrement vocal n’est disponible pour créer la préécoute.');
+ if(slideId&&!playlist.some(item=>item.slide.id===slideId))throw Error('La diapositive active ne contient pas d’enregistrement vocal.');
+ let audioContext;
+ try{audioContext=new AudioContextConstructor({sampleRate:24000});}catch{audioContext=new AudioContextConstructor();}
+ const instrumentalBuffers=[],chunks=[],duckState={value:1};let timelineStartSeconds=0,foundSlide=!slideId;
+ try{
+  for(const track of cleanSermonInstrumentalSegments(sermonState.instrumentalSegments)){
+   let decoded;
+   try{decoded=await audioContext.decodeAudioData(await track.blob.arrayBuffer());}
+   catch(error){throw Error(`L’instrumental « ${track.fileName} » ne peut pas être décodé : ${error.message}`);}
+   if(!decoded.length||!decoded.duration)throw Error(`L’instrumental « ${track.fileName} » est vide ou illisible.`);
+   instrumentalBuffers.push({...track,...createSermonInstrumentalLoop(audioContext,decoded,track)});
+  }
+  for(let position=0;position<playlist.length;position++){
+   const item=playlist[position];let decoded;
+   try{decoded=await audioContext.decodeAudioData(await item.segment.blob.arrayBuffer());}
+   catch(error){throw Error(`L’audio de la diapositive ${item.index+1} ne peut pas être décodé : ${error.message}`);}
+   if(!decoded.length||!decoded.duration)throw Error(`L’audio de la diapositive ${item.index+1} est vide ou illisible.`);
+   const processedAudio=createSermonProcessedAudioBuffer(audioContext,decoded,item.segment,sermonState.audioSpeed),isTarget=!slideId||item.slide.id===slideId,mixedAudio=mixSermonInstrumentals(audioContext,processedAudio,instrumentalBuffers,timelineStartSeconds,position===playlist.length-1,duckState);
+   if(isTarget){chunks.push(mixedAudio.getChannelData(0).slice());foundSlide=true;}
+   timelineStartSeconds+=processedAudio.duration;
+   if(slideId&&foundSlide)break;
+  }
+  if(!chunks.length)throw Error('La préécoute du mix n’a produit aucun son.');
+  const sampleCount=chunks.reduce((total,chunk)=>total+chunk.length,0);
+  if(sampleCount*2>0xffffffff-36)throw Error('Le rendu audio est trop long pour être préparé dans ce navigateur. Écoute-le en plusieurs parties.');
+  const blob=createSermonWavBlob(chunks,audioContext.sampleRate);
+  if(!blob.size)throw Error('Le fichier de préécoute est vide.');
+  return blob;
+ }finally{if(audioContext.state!=='closed')await audioContext.close();}
+}
+async function previewSermonMix(slideId=''){
+ const request=++sermonGlobalMixPreviewRequest,globalAudio=$('sermonGlobalMixPreviewAudio'),slideAudio=$('sermonSlideMixPreviewAudio'),audio=slideId?slideAudio:globalAudio,globalButton=$('previewSermonGlobalMix'),slideButton=$('previewSermonSlideMix');
+ globalAudio.pause();slideAudio.pause();globalAudio.removeAttribute('src');slideAudio.removeAttribute('src');globalAudio.hidden=true;slideAudio.hidden=true;globalAudio.load();slideAudio.load();
+ if(sermonGlobalMixPreviewUrl)URL.revokeObjectURL(sermonGlobalMixPreviewUrl);
+ if(sermonSlideMixPreviewUrl)URL.revokeObjectURL(sermonSlideMixPreviewUrl);
+ sermonGlobalMixPreviewUrl='';sermonSlideMixPreviewUrl='';
+ sermonGlobalMixPreviewBuilding=true;globalButton.disabled=true;slideButton.disabled=true;
+ $('sermonMixPreviewStatus').textContent=slideId?'Préparation du mix voix + musique de cette diapositive…':'Préparation du mix complet voix + musique…';
+ try{
+  const blob=await createSermonMixPreviewBlob(slideId);
+  if(request!==sermonGlobalMixPreviewRequest||slideId&&sermonState.slides[sermonState.currentIndex]?.id!==slideId)return;
+  const previewUrl=URL.createObjectURL(blob);if(slideId)sermonSlideMixPreviewUrl=previewUrl;else sermonGlobalMixPreviewUrl=previewUrl;audio.src=previewUrl;audio.hidden=false;audio.load();
+  try{await audio.play();$('sermonMixPreviewStatus').textContent=slideId?'Préécoute de la diapositive avec sa musique.':'Préécoute du rendu complet. La voix reste au premier plan.';}
+  catch(error){
+   if(error.name!=='NotAllowedError')throw error;
+   $('sermonMixPreviewStatus').textContent='Mix prêt. Si la lecture ne démarre pas, clique sur ▶ dans le lecteur ci-dessous.';
+  }
+ }catch(error){
+  if(request===sermonGlobalMixPreviewRequest)$('sermonMixPreviewStatus').textContent=`Préécoute impossible : ${error.message}`;
+ }finally{
+  if(request===sermonGlobalMixPreviewRequest){
+   sermonGlobalMixPreviewBuilding=false;globalButton.disabled=!sermonGlobalTimelineState?.segments?.length;
+   slideButton.disabled=!sermonAudioWaveform;
+  }
+ }
 }
 async function createSermonVideoExport(slides,segments,captureFrame,format='youtube',onProgress=()=>{},audioSpeed=1,instrumentalSegments=[]){
  const segmentBySlide=new Map(segments.filter(segment=>segment?.blob instanceof Blob&&segment.blob.size>0).map(segment=>[segment.slideId,segment]));
@@ -3600,12 +3691,19 @@ function toggleSermonVideoPreview(){
  if(!show)video.pause();
  video.hidden=!show;button.setAttribute('aria-expanded',String(show));button.textContent=show?'Masquer l’aperçu MP4':'Afficher l’aperçu MP4';
 }
-function openSermonTeleprompter(){
+async function openSermonTeleprompter(){
  if(!sermonState.slides.length){$('sermonStatus').textContent='Ajoute au moins une diapositive avant d’ouvrir le téléprompteur.';return;}
  if(!isSermonTeleprompterReadableSlide(sermonState.slides[sermonState.currentIndex])){
-  const firstReadable=findSermonTeleprompterSlideIndex(sermonState.currentIndex+1,1),previousReadable=firstReadable<0?findSermonTeleprompterSlideIndex(sermonState.currentIndex-1,-1):-1;
-  if(firstReadable>=0)selectSermonSlide(firstReadable);
-  else if(previousReadable>=0)selectSermonSlide(previousReadable);
+  const currentSlide=sermonState.slides[sermonState.currentIndex];let hasAudio=false;
+  if(currentSlide?.visibility==='public'){
+   try{hasAudio=(await readSermonAudioSegments(sermonState.id)).some(segment=>segment.slideId===currentSlide.id&&segment.blob instanceof Blob&&segment.blob.size>0);}
+   catch(error){$('sermonStatus').textContent=`Impossible de vérifier l’audio de cette diapositive : ${error.message}`;return;}
+  }
+  if(!hasAudio){
+   const firstReadable=findSermonTeleprompterSlideIndex(sermonState.currentIndex+1,1),previousReadable=firstReadable<0?findSermonTeleprompterSlideIndex(sermonState.currentIndex-1,-1):-1;
+   if(firstReadable>=0)selectSermonSlide(firstReadable);
+   else if(previousReadable>=0)selectSermonSlide(previousReadable);
+  }
  }
  if(!$('sermonTeleprompterDialog').open)$('sermonTeleprompterDialog').showModal();
  renderSermonTeleprompter();
@@ -3918,6 +4016,8 @@ async function initializeSermon(){
   $('stopSermonAudio').onclick=stopSermonAudioRecording;
   $('removeSermonAudio').onclick=()=>void removeSermonAudioRecording();
   $('sermonAudioPlayPause').onclick=()=>void toggleSermonAudioPlayback();
+  $('previewSermonSlideMix').onclick=()=>{const slide=sermonState.slides[sermonState.currentIndex];if(slide)void previewSermonMix(slide.id);};
+  $('previewSermonGlobalMix').onclick=()=>void previewSermonMix();
   $('previewSermonAudioSelection').onclick=()=>void previewSermonAudioSelection();
   ['timeupdate','durationchange','loadedmetadata','seeked','play','pause','ended'].forEach(eventName=>$('sermonTeleprompterAudio').addEventListener(eventName,()=>{applySermonAudioEffectsAtTime();updateSermonAudioPlayer();}));
   $('removeSermonAudioSelection').onclick=()=>void removeSermonAudioSelection();
