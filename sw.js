@@ -1,4 +1,4 @@
-const CACHE='studio-whatsapp-v168';
+const CACHE='studio-whatsapp-v170';
 const FILES=['./','./index.html','./manifest.webmanifest?v=2','./icon.svg','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./bible-verses.json','./versets-b.json','./modele-bible.jpg','./assets_images/logo-tdg.png','./assets_images/cadre-tdg-dore.png','./assets_images/cadre-tdg-ciel.png','./assets_images/cadre-tdg-trone.png','./vendor/mediabunny.min.cjs','./vendor/html2canvas.min.js'];
 
 self.addEventListener('install',event=>event.waitUntil((async()=>{
