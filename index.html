@@ -445,13 +445,24 @@ body.sermon-output #sermonOutput{position:fixed;inset:0;display:grid;place-items
 .sermon-instrumental-editor>summary{color:#f2d18f;font-size:12px;font-weight:700;cursor:pointer}
 .sermon-instrumental-help{margin:8px 0;padding:9px 11px;border-left:3px solid #e6c382;border-radius:6px;background:#0b1522;color:#d8dfeb;font-size:12px;line-height:1.5}
 .sermon-instrumental-help p{margin:4px 0 0}
+.sermon-global-timeline{display:grid;gap:6px;margin:9px 0;padding:8px;border:1px solid #39465b;border-radius:8px;background:#0c121c}
+.sermon-global-timeline-header{display:flex;justify-content:space-between;gap:8px;color:#f2d18f;font-size:11px}
+.sermon-global-timeline canvas{display:block;width:100%;height:auto;min-height:90px;border-radius:5px;background:#0c121c}
+.sermon-global-timeline-note{margin:0;color:#aebbd0;font-size:10px;line-height:1.4}
 .sermon-instrumental-controls,.sermon-instrumental-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
 .sermon-instrumental-controls label,.sermon-instrumental-row label{display:grid;gap:3px;color:#d8dfeb;font-size:11px}
 .sermon-instrumental-row{padding:8px;border:1px solid #39465b;border-radius:8px}
 .sermon-instrumental-name{flex:1;min-width:120px;overflow-wrap:anywhere;color:#f2d18f;font-size:12px}
-.sermon-instrumental-row input[type=number]{width:80px}
+.sermon-instrumental-row input[type=range][data-instrumental-field]{width:min(24vw,180px);min-width:110px;accent-color:#e6c382}
 .sermon-instrumental-row input[type=range]{width:120px;accent-color:#e6c382}
 .sermon-instrumental-preset{padding:6px 8px;font-size:10px}
+.sermon-instrumental-source-editor{flex:1 0 100%;min-width:0;margin-top:5px;padding:7px;border-radius:7px;background:#0c121c}
+.sermon-instrumental-source-editor>summary{color:#f2d18f;font-size:11px;font-weight:700;cursor:pointer}
+.sermon-instrumental-source-editor canvas{display:block;width:100%;height:64px;margin:7px 0;border-radius:5px;touch-action:none;cursor:crosshair}
+.sermon-instrumental-source-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.sermon-instrumental-source-controls label{min-width:110px}
+.sermon-instrumental-source-controls input[type=range]{width:120px}
+.sermon-instrumental-selection{flex:1 1 170px;color:#f2d18f;font-size:10px}
 .sermon-instrumental-status{margin:8px 0 0;color:#c5cee0;font-size:11px}
 @media(max-width:600px){.sermon-audio-waveform-controls{flex-wrap:wrap}.sermon-audio-waveform-controls input[type=range]{width:90px}.sermon-audio-waveform-selection{flex-basis:100%}}
 .sermon-video-result{width:min(100%,560px);max-height:30vh;margin:0 auto;border-radius:10px;background:#000}
@@ -1205,11 +1216,17 @@ body[data-sermon-template="foi"] .sermon-output-help{display:none}
           <strong>Pour l’ajouter :</strong> choisissez un fichier audio, puis cliquez sur « Ajouter l’instrumental ». Par défaut, il accompagne toute la vidéo et se répète si nécessaire.
           <p><strong>Mixage automatique :</strong> pendant la voix, la musique baisse à environ un quart du volume choisi; dans les pauses, elle retrouve ce volume. Pour un fond discret, commencez à 20 %. L’audio original de la prédication reste intact.</p>
         </div>
+        <div class="sermon-global-timeline" aria-label="Montage audio complet de la vidéo">
+          <div class="sermon-global-timeline-header"><strong>Timeline complète : voix + instrumentaux</strong><span id="sermonGlobalTimelineDuration">Calcul de la durée…</span></div>
+          <canvas id="sermonGlobalTimelineWaveform" width="1200" height="100" role="img" aria-label="Onde vocale assemblée et plages de musique sur toute la vidéo"></canvas>
+          <p id="sermonGlobalTimelineStatus" class="sermon-global-timeline-note" role="status" aria-live="polite">Chaque narration est regroupée ici dans l’ordre de la vidéo. Les pistes musicales se règlent sur cette timeline, pas diapositive par diapositive.</p>
+        </div>
         <div class="sermon-instrumental-controls">
           <label for="sermonInstrumentalFile">Choisir un fichier audio<input id="sermonInstrumentalFile" type="file" accept="audio/*"></label>
           <button id="addSermonInstrumental" type="button">Ajouter l’instrumental</button>
         </div>
         <div id="sermonInstrumentalList" aria-label="Pistes instrumentales"></div>
+        <audio id="sermonInstrumentalPreviewAudio" preload="metadata" hidden></audio>
         <p id="sermonInstrumentalStatus" class="sermon-instrumental-status" role="status" aria-live="polite"></p>
       </details>
       <video id="sermonVideoResult" class="sermon-video-result" controls playsinline hidden></video>
@@ -1290,6 +1307,8 @@ const SERMON_FOI_SYMBOLS=['♥','✦','✧','☼','⚓','☨','⛛','▲','⚘',
 const SERMON_FOI_DEFAULT_SYMBOL='•';
 const SERMON_TEMPLATE_NAMES={classic:'Classique — nuit et or',parchment:'Parchemin — citation élégante',ornate:'Citation fleurie — ivoire et sépia',scripture:'Bible — parchemin surligné',medallion:'Médaillon — citation encadrée',minimal:'Minimaliste — typographie épurée',diagonal:'Veillez et priez — diagonale claire',teal:'Turquoise — titre monumental',ochre:'Ocre — lecture chaleureuse',emerald:'Émeraude — méditation',purple:'Violet — affirmation forte',photo:'Lumière — espérance dramatique',bible:'Bible et prière — clair-obscur',sunset:'Ciel du soir — dégradé doux','tdg-frame':'Cadre doré — croix et Bible','tdg-ciel':'Ciel céleste — croix lumineuse','tdg-trone':'Trône céleste — Bible ouverte',foi:'Foi sereine — brun et ivoire'};
 let sermonState={id:'',title:'',titleKind:'Thème',slides:[],currentIndex:0,queuedSlideId:'',theme:{...DEFAULT_SERMON_THEME},fontScale:1,highlightColor:'orange',audioSpeed:1,instrumentalSegments:[],contextTranslation:'fra_lsg'},sermonSaveTimer=null,sermonChannel=null,editingSermonSlideId=null,sermonBibleVerseRequests=new Map(),sermonMicStream=null,sermonAudioRecorder=null,sermonAudioStarting=false,sermonAudioEditing=false,sermonAudioSamples=[],sermonAudioContext=null,sermonAudioPlaybackContext=null,sermonAudioPlaybackSource=null,sermonAudioPlaybackGain=null,sermonAudioProcessor=null,sermonAudioSampleRate=16000,sermonAudioStartedAt=0,sermonAudioElapsedMs=0,sermonAudioTimer=null,sermonAudioUrl=null,sermonAudioPlaybackSlideId='',sermonAudioWaveform=null,sermonAudioWaveformPointer=null,sermonAudioPreviewSelectionEndMs=null,sermonAudioPlayheadFrame=null,sermonVideoUrl=null,sermonPresentationWindow=null,sermonTeleprompterRenderId=0,sermonVideoReadyResolver=null,sermonVideoExporting=false,sermonVideoExportNavigating=false,sermonMediabunnyPromise=null;
+let sermonGlobalTimelineState=null,sermonGlobalTimelineRequest=0,sermonInstrumentalWaveformPointer=null,sermonInstrumentalPreviewUrl='',sermonInstrumentalPreviewEndMs=null,sermonInstrumentalPreviewFrame=null;
+const sermonGlobalWaveformCache=new Map(),sermonInstrumentalWaveforms=new Map();
 const setStatus=t=>$('status').textContent=t;
 function cleanSermonTitleKind(value){return String(value||'').trim().slice(0,40)||'Thème';}
 function cleanSermonFoiSymbol(value){return typeof value==='string'&&SERMON_FOI_SYMBOLS.includes(value.trim())?value.trim():'';}
@@ -1699,6 +1718,20 @@ function cleanSermonPresentationSlides(slides){
 function cleanSermonAudioSpeed(value){
  const speed=Number(value);return Number.isFinite(speed)?Math.max(1,Math.min(1.75,speed)):1;
 }
+function cleanSermonInstrumentalCuts(cuts,durationMs=Number.MAX_SAFE_INTEGER){
+ if(!Array.isArray(cuts))return[];
+ const ranges=cuts.slice(0,200).flatMap(range=>{
+  if(!range||typeof range!=='object')return[];
+  const startMs=Math.max(0,Math.min(durationMs,Math.round(Number(range.startMs)))),endMs=Math.max(0,Math.min(durationMs,Math.round(Number(range.endMs))));
+  return Number.isFinite(startMs)&&Number.isFinite(endMs)&&endMs-startMs>=100?[{startMs,endMs}]:[];
+ }).sort((left,right)=>left.startMs-right.startMs);
+ return ranges.reduce((merged,range)=>{
+  const previous=merged[merged.length-1];
+  if(previous&&range.startMs<=previous.endMs)previous.endMs=Math.max(previous.endMs,range.endMs);
+  else merged.push(range);
+  return merged;
+ },[]);
+}
 function cleanSermonInstrumentalSegments(segments){
  if(!Array.isArray(segments))return[];
  return segments.slice(0,20).filter(segment=>segment&&typeof segment.id==='string'&&segment.id&&(segment.blob instanceof Blob)&&segment.blob.size>0&&String(segment.blob.type||segment.mimeType||'').startsWith('audio/')).map(segment=>({
@@ -1706,7 +1739,9 @@ function cleanSermonInstrumentalSegments(segments){
   blob:segment.blob,mimeType:segment.blob.type||segment.mimeType,
   startMs:Math.max(0,Math.round(Number(segment.startMs)||0)),
   endMs:Math.max(0,Math.round(Number(segment.endMs)||0)),
-  volume:Math.max(0,Math.min(100,Number.isFinite(Number(segment.volume))?Number(segment.volume):18))
+  volume:Math.max(0,Math.min(100,Number.isFinite(Number(segment.volume))?Number(segment.volume):18)),
+  sourceCuts:cleanSermonInstrumentalCuts(segment.sourceCuts),
+  undoSourceCuts:Array.isArray(segment.undoSourceCuts)?cleanSermonInstrumentalCuts(segment.undoSourceCuts):null
  }));
 }
 function cleanSermonAudioEffectRanges(ranges,durationMs=Number.MAX_SAFE_INTEGER){
@@ -2501,6 +2536,7 @@ async function saveSermonAudioSelectionEffect(kind,value){
    return{...item,[field]:ranges,updatedAt};
   }));
   state[field]=ranges;state.updatedAt=updatedAt;
+  if(kind==='speed')void renderSermonGlobalTimeline();
   const action=kind==='volume'?`Volume réglé à ${value} %`:`Vitesse locale réglée à ${Number(value).toFixed(2).replace('.',',')}×`;
   $('sermonAudioEffectStatus').textContent=`${action} de ${formatSermonAudioDuration(startMs)} à ${formatSermonAudioDuration(endMs)}. L’original est conservé.`;
  }catch(error){$('sermonAudioEffectStatus').textContent=`Effet audio impossible à enregistrer : ${error.message}`;}
@@ -2521,61 +2557,375 @@ async function clearSermonAudioSelectionEffects(){
    return{...item,volumeRanges,speedRanges,updatedAt};
   }));
   state.volumeRanges=volumeRanges;state.speedRanges=speedRanges;state.updatedAt=updatedAt;
+  void renderSermonGlobalTimeline();
   $('sermonAudioEffectStatus').textContent=`Les effets de la sélection ${formatSermonAudioDuration(startMs)}–${formatSermonAudioDuration(endMs)} ont été effacés.`;
  }catch(error){$('sermonAudioEffectStatus').textContent=`Impossible d’effacer les effets : ${error.message}`;}
  finally{sermonAudioEditing=false;drawSermonAudioWaveform();applySermonAudioEffectsAtTime();}
 }
 async function setSermonAudioGlobalSpeed(value){
  sermonState.audioSpeed=cleanSermonAudioSpeed(value);updateSermonAudioEffectLabels();applySermonAudioEffectsAtTime();
+ drawSermonGlobalTimeline();
  if(!await persistSermonState())$('sermonAudioEffectStatus').textContent='La vitesse est appliquée à cette session, mais n’a pas pu être sauvegardée.';
  else $('sermonAudioEffectStatus').textContent=`Vitesse générale ${sermonState.audioSpeed.toFixed(2).replace('.',',')}× sauvegardée pour toute cette prédication.`;
 }
-function renderSermonInstrumentals(){
+function getSermonTimelineDurationMs(segment,sourceFrames,sampleRate){
+ const durationMs=Math.max(0,Number(segment?.durationMs)||0),speed=cleanSermonAudioSpeed(sermonState.audioSpeed);
+ if(!durationMs)return 0;
+ const ranges=cleanSermonAudioEffectRanges(segment.speedRanges,durationMs),points=[0,durationMs];
+ if(Number.isFinite(sourceFrames)&&Number.isFinite(sampleRate)&&sourceFrames>0&&sampleRate>0){
+  const frameBoundaries=new Set([0,sourceFrames]);
+  for(const range of ranges){
+   frameBoundaries.add(Math.max(0,Math.min(sourceFrames,Math.round(range.startMs*sampleRate/1000))));
+   frameBoundaries.add(Math.max(0,Math.min(sourceFrames,Math.round(range.endMs*sampleRate/1000))));
+  }
+  const framePoints=[...frameBoundaries].sort((left,right)=>left-right);let outputFrames=0;
+  for(let index=0;index<framePoints.length-1;index++){
+   const startFrame=framePoints[index],endFrame=framePoints[index+1];if(endFrame<=startFrame)continue;
+   const midpointMs=(startFrame+endFrame)/2/sampleRate*1000,localSpeed=ranges.find(range=>midpointMs>=range.startMs&&midpointMs<range.endMs)?.value||1,rate=speed*Math.max(1,Math.min(2,localSpeed));
+   outputFrames+=Math.max(1,Math.ceil((endFrame-startFrame)/rate));
+  }
+  return outputFrames/sampleRate*1000;
+ }
+ for(const range of ranges)points.push(range.startMs,range.endMs);
+ points.sort((left,right)=>left-right);
+ let outputMs=0;
+ for(let index=0;index<points.length-1;index++){
+  const startMs=points[index],endMs=points[index+1];if(endMs<=startMs)continue;
+  const localSpeed=ranges.find(range=>startMs>=range.startMs&&startMs<range.endMs)?.value||1;
+  outputMs+=(endMs-startMs)/(speed*localSpeed);
+ }
+ return outputMs;
+}
+async function decodeSermonTimelinePeaks(segment){
+ const cacheKey=`${sermonState.id}:${segment.slideId}:${segment.updatedAt||0}:${segment.blob.size}:${segment.durationMs}`;
+ if(sermonGlobalWaveformCache.has(cacheKey))return sermonGlobalWaveformCache.get(cacheKey);
+ const AudioContextConstructor=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextConstructor)throw Error('Le calcul de l’onde globale n’est pas pris en charge dans ce navigateur.');
+ const audioContext=new AudioContextConstructor({sampleRate:48000});
+ try{
+  const decoded=await audioContext.decodeAudioData(await segment.blob.arrayBuffer());
+  if(!decoded.length||!decoded.duration)throw Error('Une piste vocale est vide ou illisible.');
+  const peakCount=300,peaks=new Float32Array(peakCount*2),samplesPerPeak=Math.max(1,Math.ceil(decoded.length/peakCount)),channels=Array.from({length:decoded.numberOfChannels},(_,index)=>decoded.getChannelData(index));
+  for(let peak=0;peak<peakCount;peak++){
+   const from=peak*samplesPerPeak,to=Math.min(decoded.length,from+samplesPerPeak);let minimum=0,maximum=0;
+   for(let frame=from;frame<to;frame++)for(const channel of channels){const sample=channel[frame];minimum=Math.min(minimum,sample);maximum=Math.max(maximum,sample);}
+   peaks[peak*2]=minimum;peaks[peak*2+1]=maximum;
+  }
+  let peakLevel=0;for(const peak of peaks)peakLevel=Math.max(peakLevel,Math.abs(peak));
+  if(peakLevel)for(let index=0;index<peaks.length;index++)peaks[index]/=peakLevel;
+  const waveform={peaks,durationMs:decoded.duration*1000,sampleRate:decoded.sampleRate,sourceFrames:decoded.length};
+  sermonGlobalWaveformCache.set(cacheKey,waveform);
+  if(sermonGlobalWaveformCache.size>100)sermonGlobalWaveformCache.delete(sermonGlobalWaveformCache.keys().next().value);
+  return waveform;
+ }finally{if(audioContext.state!=='closed')await audioContext.close();}
+}
+function updateSermonGlobalTimelineControls(){
+ const durationMs=Math.max(0,sermonGlobalTimelineState?.durationMs||0),locked=sermonAudioEditing||sermonAudioStarting||sermonAudioRecorder||sermonVideoExporting;
+ document.querySelectorAll('#sermonInstrumentalList [data-instrumental-field="startMs"],#sermonInstrumentalList [data-instrumental-field="endMs"]').forEach(input=>{
+  const track=sermonState.instrumentalSegments.find(item=>item.id===input.closest('.sermon-instrumental-row')?.dataset.instrumentalId);if(!track)return;
+  const maxDuration=Math.max(1,Math.floor(durationMs));
+  input.min=input.dataset.instrumentalField==='endMs'?String(Math.min(maxDuration,track.startMs+100)):'0';
+  input.max=input.dataset.instrumentalField==='startMs'?String(Math.max(0,maxDuration-100)):String(maxDuration);
+  input.disabled=durationMs<100||locked;
+  const value=input.dataset.instrumentalField==='startMs'?Math.min(track.startMs,durationMs):track.endMs||durationMs;
+  input.value=String(Math.max(0,Math.min(durationMs,value)));
+  const output=input.parentElement.querySelector('output');if(output)output.textContent=input.dataset.instrumentalField==='endMs'&&!track.endMs?`Fin · ${formatSermonAudioDuration(durationMs)}`:formatSermonAudioDuration(Number(input.value));
+ });
+}
+function drawSermonGlobalTimeline(){
+ const canvas=$('sermonGlobalTimelineWaveform');if(!canvas)return;
+ const state=sermonGlobalTimelineState,tracks=cleanSermonInstrumentalSegments(sermonState.instrumentalSegments),segments=state?.segments||[];
+ const height=Math.max(100,94+tracks.length*30);if(canvas.height!==height)canvas.height=height;
+ const context=canvas.getContext('2d'),width=canvas.width,voiceTop=21,voiceHeight=43,firstMusicTop=76,laneHeight=19,laneGap=11;
+ context.clearRect(0,0,width,height);context.fillStyle='#0c121c';context.fillRect(0,0,width,height);
+ const totalDurationMs=segments.reduce((total,item)=>total+getSermonTimelineDurationMs(item.segment,item.sourceFrames,item.sampleRate),0);
+ if(state)state.durationMs=totalDurationMs;
+ const axisDuration=Math.max(1,totalDurationMs);
+ context.font='12px system-ui, sans-serif';context.textBaseline='top';context.fillStyle='#d8dfeb';
+ for(let tick=0;tick<=4;tick++){
+  const x=width*tick/4;context.strokeStyle='#344153';context.lineWidth=1;context.beginPath();context.moveTo(x,18);context.lineTo(x,height-5);context.stroke();
+  context.fillText(formatSermonAudioDuration(totalDurationMs*tick/4),Math.min(x+3,width-70),2);
+ }
+ let timelineStartMs=0;
+ for(const item of segments){
+  const itemDurationMs=getSermonTimelineDurationMs(item.segment,item.sourceFrames,item.sampleRate),x=timelineStartMs/axisDuration*width,segmentWidth=itemDurationMs/axisDuration*width;
+  context.strokeStyle='#526176';context.beginPath();context.moveTo(x,voiceTop);context.lineTo(x,height-5);context.stroke();
+  context.strokeStyle='#69c7d2';context.lineWidth=1.4;context.beginPath();
+  const peaks=item.peaks,peakCount=peaks.length/2;
+  if(peakCount){
+   for(let peak=0;peak<peakCount;peak++){
+    const px=x+(peak+.5)/peakCount*segmentWidth,minimum=peaks[peak*2],maximum=peaks[peak*2+1];
+    context.moveTo(px,voiceTop+voiceHeight/2-maximum*voiceHeight*.47);context.lineTo(px,voiceTop+voiceHeight/2-minimum*voiceHeight*.47);
+   }
+  }else{
+   context.moveTo(x,voiceTop+voiceHeight/2);context.lineTo(x+segmentWidth,voiceTop+voiceHeight/2);
+  }
+  context.stroke();context.fillStyle='#d8dfeb';context.font='10px system-ui, sans-serif';context.fillText(String(item.index+1),Math.min(width-12,x+3),voiceTop+voiceHeight+2);
+  timelineStartMs+=itemDurationMs;
+ }
+ tracks.forEach((track,index)=>{
+  const y=firstMusicTop+index*(laneHeight+laneGap),start=Math.min(totalDurationMs,track.startMs),end=Math.min(totalDurationMs,track.endMs||totalDurationMs),startX=start/axisDuration*width,endX=end/axisDuration*width;
+  context.fillStyle='#172232';context.fillRect(0,y,width,laneHeight);
+  if(endX>startX){context.fillStyle=index%2?'#b69ad8':'#e6c382';context.fillRect(startX,y,Math.max(2,endX-startX),laneHeight);}
+  context.fillStyle='#101722';context.font='10px system-ui, sans-serif';context.textBaseline='middle';context.fillText(String(index+1),Math.min(width-12,startX+4),y+laneHeight/2);
+ });
+ $('sermonGlobalTimelineDuration').textContent=totalDurationMs?`Durée totale · ${formatSermonAudioDuration(totalDurationMs)}`:'Durée totale · aucune voix';
+ if(!state?.segments?.length)$('sermonGlobalTimelineStatus').textContent='Enregistre au moins une diapositive : toutes les voix apparaîtront ici, assemblées dans l’ordre de la vidéo.';
+ else $('sermonGlobalTimelineStatus').textContent=`${segments.length} piste(s) vocale(s) assemblée(s) · ${tracks.length} instrumental(aux). Les nombres dans les pistes musicales correspondent à l’ordre des instrumentaux ci-dessous.`;
+ updateSermonGlobalTimelineControls();
+}
+async function renderSermonGlobalTimeline(){
+ const request=++sermonGlobalTimelineRequest,sermonId=sermonState.id;
+ if(!sermonId){sermonGlobalTimelineState={segments:[],durationMs:0};drawSermonGlobalTimeline();return;}
+ sermonGlobalTimelineState={segments:[],durationMs:0};drawSermonGlobalTimeline();
+ try{
+  const audioSegments=await readSermonAudioSegments(sermonId);
+  if(request!==sermonGlobalTimelineRequest||sermonId!==sermonState.id)return;
+  const segmentBySlide=new Map(audioSegments.filter(item=>item?.blob instanceof Blob&&item.blob.size>0).map(item=>[item.slideId,item]));
+  const playlist=sermonState.slides.map((slide,index)=>({index,segment:segmentBySlide.get(slide.id)})).filter(item=>item.segment);
+  const segments=[];
+  for(const item of playlist){
+   const waveform=await decodeSermonTimelinePeaks(item.segment);
+   if(request!==sermonGlobalTimelineRequest||sermonId!==sermonState.id)return;
+   segments.push({...item,segment:{...item.segment,durationMs:waveform.durationMs},...waveform});
+  }
+  sermonGlobalTimelineState={segments,durationMs:0};drawSermonGlobalTimeline();
+  renderSermonInstrumentals({refreshTimeline:false});
+ }catch(error){
+  if(request!==sermonGlobalTimelineRequest)return;
+  $('sermonGlobalTimelineStatus').textContent=`L’onde globale ne peut pas être calculée : ${error.message}`;
+ }
+}
+function getSermonInstrumentalWaveformState(trackId){return sermonInstrumentalWaveforms.get(trackId)||null;}
+function drawSermonInstrumentalWaveform(trackId){
+ const row=[...document.querySelectorAll('.sermon-instrumental-row')].find(item=>item.dataset.instrumentalId===trackId),canvas=row?.querySelector('[data-instrumental-source-waveform]'),state=getSermonInstrumentalWaveformState(trackId);
+ if(!canvas||!state)return;
+ const context=canvas.getContext('2d'),width=canvas.width,height=canvas.height,center=height/2,halfHeight=height*.4;
+ context.clearRect(0,0,width,height);context.fillStyle='#0c121c';context.fillRect(0,0,width,height);
+ for(const range of state.sourceCuts){context.fillStyle='#ff765c55';context.fillRect(range.startMs/state.durationMs*width,0,(range.endMs-range.startMs)/state.durationMs*width,height);}
+ if(state.selectionEndMs>state.selectionStartMs){context.fillStyle='#e6c38242';context.fillRect(state.selectionStartMs/state.durationMs*width,0,(state.selectionEndMs-state.selectionStartMs)/state.durationMs*width,height);}
+ context.strokeStyle='#76849a';context.beginPath();context.moveTo(0,center);context.lineTo(width,center);context.stroke();
+ context.strokeStyle='#ba9ce4';context.lineWidth=1;
+ for(let index=0;index<state.peaks.length/2;index++){
+  const x=(index+.5)/(state.peaks.length/2)*width;context.beginPath();context.moveTo(x,center-state.peaks[index*2+1]*halfHeight);context.lineTo(x,center-state.peaks[index*2]*halfHeight);context.stroke();
+ }
+ if(state.selectionEndMs>state.selectionStartMs){context.strokeStyle='#f2d18f';context.lineWidth=2;for(const ms of [state.selectionStartMs,state.selectionEndMs]){const x=ms/state.durationMs*width;context.beginPath();context.moveTo(x,0);context.lineTo(x,height);context.stroke();}}
+ const selectedMs=state.selectionEndMs-state.selectionStartMs;
+ const output=row.querySelector('[data-instrumental-selection]');
+ if(output)output.textContent=selectedMs>=100?`Sélection : ${formatSermonAudioDuration(state.selectionStartMs)}–${formatSermonAudioDuration(state.selectionEndMs)} · ${formatSermonAudioDuration(selectedMs)}`:'Glisse sur l’onde pour choisir une partie à écouter ou couper.';
+ const startInput=row.querySelector('[data-instrumental-source-field="start"]'),endInput=row.querySelector('[data-instrumental-source-field="end"]');
+ const locked=sermonAudioEditing||sermonAudioStarting||sermonAudioRecorder||sermonVideoExporting;
+ if(startInput){startInput.max=String(state.durationMs);startInput.value=String(state.selectionStartMs);startInput.disabled=locked;}
+ if(endInput){endInput.max=String(state.durationMs);endInput.value=String(state.selectionEndMs);endInput.disabled=locked;}
+ const preview=row.querySelector('[data-instrumental-action="preview"]'),cut=row.querySelector('[data-instrumental-action="cut"]'),undo=row.querySelector('[data-instrumental-action="undo"]');
+ if(preview)preview.disabled=selectedMs<100||locked;
+ if(cut)cut.disabled=selectedMs<100||locked;
+ if(undo)undo.disabled=!Array.isArray(state.undoSourceCuts)||locked;
+}
+async function loadSermonInstrumentalWaveform(trackId){
+ const track=cleanSermonInstrumentalSegments(sermonState.instrumentalSegments).find(item=>item.id===trackId);
+ const row=[...document.querySelectorAll('.sermon-instrumental-row')].find(item=>item.dataset.instrumentalId===trackId);
+ if(!track||!row)return;
+ const cacheKey=`${track.id}:${track.blob.size}:${track.blob.type}:${track.blob.lastModified||0}`;
+ const cached=getSermonInstrumentalWaveformState(trackId);
+ if(cached?.cacheKey===cacheKey){cached.sourceCuts=track.sourceCuts;cached.undoSourceCuts=track.undoSourceCuts;drawSermonInstrumentalWaveform(trackId);return;}
+ const AudioContextConstructor=window.AudioContext||window.webkitAudioContext;if(!AudioContextConstructor)throw Error('Le calcul de l’onde musicale n’est pas pris en charge dans ce navigateur.');
+ const audioContext=new AudioContextConstructor();
+ try{
+  const decoded=await audioContext.decodeAudioData(await track.blob.arrayBuffer());
+  if(!decoded.length||!decoded.duration)throw Error('Le fichier musical est vide ou illisible.');
+  const peakCount=1200,peaks=new Float32Array(peakCount*2),samplesPerPeak=Math.max(1,Math.ceil(decoded.length/peakCount)),channels=Array.from({length:decoded.numberOfChannels},(_,index)=>decoded.getChannelData(index));
+  for(let peak=0;peak<peakCount;peak++){
+   const from=peak*samplesPerPeak,to=Math.min(decoded.length,from+samplesPerPeak);let minimum=0,maximum=0;
+   for(let frame=from;frame<to;frame++)for(const channel of channels){minimum=Math.min(minimum,channel[frame]);maximum=Math.max(maximum,channel[frame]);}
+   peaks[peak*2]=minimum;peaks[peak*2+1]=maximum;
+  }
+  const durationMs=Math.round(decoded.duration*1000),sourceCuts=cleanSermonInstrumentalCuts(track.sourceCuts,durationMs);
+  sermonInstrumentalWaveforms.set(trackId,{cacheKey,durationMs,peaks,sourceCuts,undoSourceCuts:track.undoSourceCuts,selectionStartMs:0,selectionEndMs:0});
+  drawSermonInstrumentalWaveform(trackId);
+ }finally{if(audioContext.state!=='closed')await audioContext.close();}
+}
+function setSermonInstrumentalSourceSelection(trackId,startMs,endMs){
+ const state=getSermonInstrumentalWaveformState(trackId);if(!state)return;
+ state.selectionStartMs=Math.max(0,Math.min(state.durationMs,Math.round(startMs)));
+ state.selectionEndMs=Math.max(0,Math.min(state.durationMs,Math.round(endMs)));
+ if(state.selectionStartMs>state.selectionEndMs)[state.selectionStartMs,state.selectionEndMs]=[state.selectionEndMs,state.selectionStartMs];
+ drawSermonInstrumentalWaveform(trackId);
+}
+function stopSermonInstrumentalPreview(){
+ const audio=$('sermonInstrumentalPreviewAudio');audio.pause();audio.ontimeupdate=null;audio.onended=null;audio.onerror=null;audio.removeAttribute('src');audio.load();
+ if(sermonInstrumentalPreviewFrame!==null){cancelAnimationFrame(sermonInstrumentalPreviewFrame);sermonInstrumentalPreviewFrame=null;}
+ if(sermonInstrumentalPreviewUrl)URL.revokeObjectURL(sermonInstrumentalPreviewUrl);
+ sermonInstrumentalPreviewUrl='';sermonInstrumentalPreviewEndMs=null;
+}
+function updateSermonInstrumentalPreviewEnd(){
+ sermonInstrumentalPreviewFrame=null;
+ const audio=$('sermonInstrumentalPreviewAudio');
+ if(sermonInstrumentalPreviewEndMs!==null&&audio.currentTime*1000>=sermonInstrumentalPreviewEndMs){stopSermonInstrumentalPreview();return;}
+ if(!audio.paused&&!audio.ended)sermonInstrumentalPreviewFrame=requestAnimationFrame(updateSermonInstrumentalPreviewEnd);
+}
+async function previewSermonInstrumentalSelection(trackId){
+ const state=getSermonInstrumentalWaveformState(trackId),row=[...document.querySelectorAll('.sermon-instrumental-row')].find(item=>item.dataset.instrumentalId===trackId);
+ if(!state||!row||state.selectionEndMs-state.selectionStartMs<100)return;
+ const track=cleanSermonInstrumentalSegments(sermonState.instrumentalSegments).find(item=>item.id===trackId);if(!track)return;
+ const audio=$('sermonInstrumentalPreviewAudio');stopSermonInstrumentalPreview();
+ try{
+  sermonInstrumentalPreviewUrl=URL.createObjectURL(track.blob);audio.src=sermonInstrumentalPreviewUrl;audio.load();
+  if(audio.readyState<1)await new Promise((resolve,reject)=>{audio.onloadedmetadata=resolve;audio.onerror=()=>reject(Error('Le fichier ne peut pas être lu par ce navigateur.'));});
+  audio.currentTime=state.selectionStartMs/1000;sermonInstrumentalPreviewEndMs=state.selectionEndMs;
+  audio.ontimeupdate=()=>{if(sermonInstrumentalPreviewEndMs!==null&&audio.currentTime*1000>=sermonInstrumentalPreviewEndMs)stopSermonInstrumentalPreview();};
+  audio.onended=stopSermonInstrumentalPreview;
+  await audio.play();
+  updateSermonInstrumentalPreviewEnd();
+  $('sermonInstrumentalStatus').textContent=`Écoute de la sélection de « ${track.fileName} ».`;
+ }catch(error){stopSermonInstrumentalPreview();$('sermonInstrumentalStatus').textContent=`Lecture de la sélection impossible : ${error.message}`;}
+}
+async function cutSermonInstrumentalSelection(trackId){
+ const state=getSermonInstrumentalWaveformState(trackId),selectionEndMs=state?.selectionEndMs||0,selectionStartMs=state?.selectionStartMs||0;
+ if(!state||selectionEndMs-selectionStartMs<100||sermonAudioEditing||sermonAudioStarting||sermonVideoExporting)return;
+ const tracks=cleanSermonInstrumentalSegments(sermonState.instrumentalSegments),index=tracks.findIndex(item=>item.id===trackId);if(index<0)return;
+ if(state.sourceCuts.length>=200){$('sermonInstrumentalStatus').textContent='Cette piste contient déjà 200 coupes. Annule une coupe avant d’en ajouter une autre.';return;}
+ const sourceCuts=cleanSermonInstrumentalCuts([...state.sourceCuts,{startMs:selectionStartMs,endMs:selectionEndMs}],state.durationMs);
+ const removedMs=sourceCuts.reduce((total,range)=>total+range.endMs-range.startMs,0);
+ if(state.durationMs-removedMs<100){$('sermonInstrumentalStatus').textContent='Il faut conserver au moins un court passage de musique pour pouvoir l’ajouter au mixage.';return;}
+ stopSermonInstrumentalPreview();tracks[index].undoSourceCuts=state.sourceCuts;tracks[index].sourceCuts=sourceCuts;sermonState.instrumentalSegments=tracks;
+ if(!await persistSermonState()){$('sermonInstrumentalStatus').textContent='La coupe n’a pas pu être sauvegardée; le fichier original reste intact.';return;}
+ state.undoSourceCuts=state.sourceCuts;state.sourceCuts=sourceCuts;state.selectionStartMs=0;state.selectionEndMs=0;drawSermonInstrumentalWaveform(trackId);
+ $('sermonInstrumentalStatus').textContent=`Passage retiré du mixage de « ${tracks[index].fileName} ». Le fichier musical original est conservé; tu peux annuler cette coupe.`;
+}
+async function undoSermonInstrumentalCut(trackId){
+ const tracks=cleanSermonInstrumentalSegments(sermonState.instrumentalSegments),index=tracks.findIndex(item=>item.id===trackId);if(index<0||!Array.isArray(tracks[index].undoSourceCuts))return;
+ const previousCuts=tracks[index].undoSourceCuts;tracks[index].sourceCuts=previousCuts;tracks[index].undoSourceCuts=null;sermonState.instrumentalSegments=tracks;
+ if(!await persistSermonState()){$('sermonInstrumentalStatus').textContent='La coupe n’a pas pu être annulée; aucun changement n’a été enregistré.';return;}
+ const state=getSermonInstrumentalWaveformState(trackId);if(state){state.sourceCuts=previousCuts;state.undoSourceCuts=null;drawSermonInstrumentalWaveform(trackId);}
+ $('sermonInstrumentalStatus').textContent=`La dernière coupe de « ${tracks[index].fileName} » a été annulée.`;
+}
+function renderSermonInstrumentals(options={}){
  const list=$('sermonInstrumentalList');if(!list)return;
+ stopSermonInstrumentalPreview();
  list.replaceChildren();
- for(const track of cleanSermonInstrumentalSegments(sermonState.instrumentalSegments)){
+ const tracks=cleanSermonInstrumentalSegments(sermonState.instrumentalSegments),activeTrackIds=new Set(tracks.map(track=>track.id));
+ for(const trackId of sermonInstrumentalWaveforms.keys())if(!activeTrackIds.has(trackId))sermonInstrumentalWaveforms.delete(trackId);
+ for(const track of tracks){
   const row=document.createElement('div');row.className='sermon-instrumental-row';row.dataset.instrumentalId=track.id;
   const name=document.createElement('strong');name.className='sermon-instrumental-name';name.textContent=track.fileName;row.append(name);
-  for(const[field,label,value]of[['startMs','Début dans la vidéo (s)',(track.startMs/1000).toFixed(1)],['endMs','Fin dans la vidéo (s), 0 = jusqu’au bout',track.endMs?(track.endMs/1000).toFixed(1):'0']]){
+  const timelineDuration=sermonGlobalTimelineState?.durationMs||0;
+  for(const[field,label,value]of[['startMs','Début global',Math.min(track.startMs,timelineDuration)],['endMs','Fin globale',track.endMs||timelineDuration]]){
    const wrapper=document.createElement('label');wrapper.textContent=label;
-   const input=document.createElement('input');input.type='number';input.min='0';input.step='0.1';input.value=value;input.dataset.instrumentalField=field;input.setAttribute('aria-label',`${label} pour ${track.fileName}`);
-   wrapper.append(input);row.append(wrapper);
+   const input=document.createElement('input');input.type='range';input.min=field==='endMs'?String(Math.min(Math.max(1,Math.floor(timelineDuration)),track.startMs+100)):'0';input.max=String(Math.max(1,Math.floor(timelineDuration)-(field==='startMs'?100:0)));input.step='100';input.value=String(value);input.dataset.instrumentalField=field;input.setAttribute('aria-label',`${label} de la vidéo pour ${track.fileName}`);
+   const output=document.createElement('output');output.textContent=field==='endMs'&&!track.endMs&&timelineDuration?`Fin · ${formatSermonAudioDuration(timelineDuration)}`:formatSermonAudioDuration(value);
+   wrapper.append(input,output);row.append(wrapper);
   }
   const volumeLabel=document.createElement('label');volumeLabel.textContent='Volume pendant les pauses';
-  const volume=document.createElement('input');volume.type='range';volume.min='0';volume.max='100';volume.step='5';volume.value=String(track.volume);volume.dataset.instrumentalField='volume';volume.setAttribute('aria-label',`Niveau de ${track.fileName}`);
+  const volume=document.createElement('input');volume.type='range';volume.min='0';volume.max='100';volume.step='1';volume.value=String(track.volume);volume.dataset.instrumentalField='volume';volume.setAttribute('aria-label',`Niveau de ${track.fileName}`);
   const volumeValue=document.createElement('output');volumeValue.textContent=`${track.volume} %`;volumeLabel.append(volume,volumeValue);row.append(volumeLabel);
   const quietPreset=document.createElement('button');quietPreset.type='button';quietPreset.className='sermon-instrumental-preset';quietPreset.textContent='Fond discret · 20 %';quietPreset.setAttribute('aria-label',`Régler ${track.fileName} à un volume de fond discret, 20 %`);row.append(quietPreset);
-  const remove=document.createElement('button');remove.type='button';remove.className='danger';remove.textContent='Retirer';remove.setAttribute('aria-label',`Retirer l’instrumental ${track.fileName}`);row.append(remove);list.append(row);
-  const locked=sermonAudioEditing||sermonAudioStarting||sermonVideoExporting;
-  row.querySelectorAll('input,button').forEach(control=>control.disabled=locked);
+  const remove=document.createElement('button');remove.type='button';remove.className='danger';remove.textContent='Retirer';remove.setAttribute('aria-label',`Retirer l’instrumental ${track.fileName}`);row.append(remove);
+  const sourceEditor=document.createElement('details');sourceEditor.className='sermon-instrumental-source-editor';sourceEditor.dataset.instrumentalSourceEditor=track.id;
+  const sourceSummary=document.createElement('summary');sourceSummary.textContent='Éditer l’onde musicale · écouter ou couper un passage';
+  const sourceCanvas=document.createElement('canvas');sourceCanvas.width=1200;sourceCanvas.height=80;sourceCanvas.tabIndex=0;sourceCanvas.dataset.instrumentalSourceWaveform='';sourceCanvas.setAttribute('role','img');sourceCanvas.setAttribute('aria-label',`Onde du fichier original ${track.fileName}. Glisse pour sélectionner une partie.`);
+  const sourceHelp=document.createElement('p');sourceHelp.className='sermon-global-timeline-note';sourceHelp.textContent='Glisse sur l’onde pour choisir un passage. « Couper » le retire uniquement du mixage; le fichier original n’est jamais modifié.';
+  const sourceControls=document.createElement('div');sourceControls.className='sermon-instrumental-source-controls';
+  for(const[field,label]of[['start','Début du passage'],['end','Fin du passage']]){
+   const wrapper=document.createElement('label');wrapper.textContent=label;
+   const input=document.createElement('input');input.type='range';input.min='0';input.max='0';input.step='50';input.value='0';input.dataset.instrumentalSourceField=field;input.disabled=true;input.setAttribute('aria-label',`${label} à couper dans ${track.fileName}`);
+   wrapper.append(input);sourceControls.append(wrapper);
+  }
+  const selection=document.createElement('output');selection.className='sermon-instrumental-selection';selection.dataset.instrumentalSelection='';selection.setAttribute('aria-live','polite');selection.textContent='Préparation de l’onde musicale…';sourceControls.append(selection);
+  for(const[action,label]of[['preview','▶ Écouter la sélection'],['cut','Couper la sélection'],['undo','Annuler la dernière coupe']]){
+   const button=document.createElement('button');button.type='button';button.textContent=label;button.dataset.instrumentalAction=action;button.disabled=true;
+   button.onclick=()=>action==='preview'?void previewSermonInstrumentalSelection(track.id):action==='cut'?void cutSermonInstrumentalSelection(track.id):void undoSermonInstrumentalCut(track.id);
+   sourceControls.append(button);
+  }
+  sourceEditor.append(sourceSummary,sourceHelp,sourceCanvas,sourceControls);row.append(sourceEditor);list.append(row);
+  const locked=sermonAudioEditing||sermonAudioStarting||sermonAudioRecorder||sermonVideoExporting;
+  if(locked)row.querySelectorAll('input,button').forEach(control=>control.disabled=true);
   const saveField=async(field,input)=>{
+   if(sermonAudioEditing||sermonAudioStarting||sermonAudioRecorder||sermonVideoExporting){$('sermonInstrumentalStatus').textContent='Attends la fin de l’enregistrement, de la modification ou de l’export avant de changer la musique.';return;}
    const tracks=cleanSermonInstrumentalSegments(sermonState.instrumentalSegments),index=tracks.findIndex(item=>item.id===track.id);if(index<0)return;
    if(field==='volume')tracks[index].volume=Math.max(0,Math.min(100,Number(input.value)||0));
-   else{
-    const seconds=Number(input.value);if(!Number.isFinite(seconds)||seconds<0){$('sermonInstrumentalStatus').textContent='Saisis un temps valide, positif ou nul.';input.value=field==='startMs'?(track.startMs/1000).toFixed(1):track.endMs?(track.endMs/1000).toFixed(1):'0';return;}
-    const valueMs=Math.round(seconds*1000);
-    if(field==='startMs')tracks[index].startMs=valueMs;else tracks[index].endMs=valueMs;
-    if(tracks[index].endMs>0&&tracks[index].endMs<=tracks[index].startMs){$('sermonInstrumentalStatus').textContent='La fin doit être après le début; mets 0 pour aller jusqu’à la fin de la vidéo.';input.value=field==='startMs'?(track.startMs/1000).toFixed(1):track.endMs?(track.endMs/1000).toFixed(1):'0';return;}
+   else if(field==='startMs'||field==='endMs'){
+    const durationMs=sermonGlobalTimelineState?.durationMs||0,valueMs=Math.max(0,Math.min(durationMs,Math.round(Number(input.value)||0)));
+    tracks[index].startMs=Math.min(tracks[index].startMs,Math.max(0,durationMs-100));
+    if(field==='startMs'){
+     tracks[index].startMs=Math.min(valueMs,Math.max(0,durationMs-100));
+     if(tracks[index].endMs&&tracks[index].endMs<=tracks[index].startMs)tracks[index].endMs=Math.min(durationMs,tracks[index].startMs+100);
+    }else{
+     tracks[index].endMs=valueMs>=durationMs?0:valueMs;
+     if(tracks[index].endMs&&tracks[index].endMs<=tracks[index].startMs)tracks[index].startMs=Math.max(0,tracks[index].endMs-100);
+    }
    }
    sermonState.instrumentalSegments=tracks;
-   if(await persistSermonState())$('sermonInstrumentalStatus').textContent=`Réglages de « ${track.fileName} » sauvegardés. La piste se répétera dans sa plage et baissera automatiquement sous la voix.`;
+   drawSermonGlobalTimeline();
+   if(await persistSermonState())$('sermonInstrumentalStatus').textContent=field==='volume'?`Réglages de « ${track.fileName} » sauvegardés. La piste se répétera dans sa plage et baissera automatiquement sous la voix.`:`Plage de « ${track.fileName} » réglée sur la timeline globale et sauvegardée.`;
    else $('sermonInstrumentalStatus').textContent='Les réglages du mixage n’ont pas pu être sauvegardés.';
   };
   row.querySelectorAll('[data-instrumental-field]').forEach(input=>{
-   input.addEventListener('input',()=>{if(input.dataset.instrumentalField==='volume')volumeValue.textContent=`${input.value} %`;});
+   input.addEventListener('input',()=>{
+    if(sermonAudioEditing||sermonAudioStarting||sermonAudioRecorder||sermonVideoExporting)return;
+    const field=input.dataset.instrumentalField;
+    if(field==='volume'){volumeValue.textContent=`${input.value} %`;return;}
+    const tracks=cleanSermonInstrumentalSegments(sermonState.instrumentalSegments),current=tracks.find(item=>item.id===track.id),durationMs=sermonGlobalTimelineState?.durationMs||0;if(!current)return;
+    current.startMs=Math.min(current.startMs,Math.max(0,durationMs-100));
+    const valueMs=Math.max(0,Math.min(durationMs,Number(input.value)||0));
+    if(field==='startMs')current.startMs=Math.min(valueMs,Math.max(0,(current.endMs||durationMs)-100));
+    else current.endMs=valueMs>=durationMs?0:Math.max(valueMs,current.startMs+100);
+    sermonState.instrumentalSegments=tracks;
+    updateSermonGlobalTimelineControls();
+    const output=input.parentElement.querySelector('output');if(output)output.textContent=field==='endMs'&&!current.endMs?`Fin · ${formatSermonAudioDuration(durationMs)}`:formatSermonAudioDuration(valueMs);
+    drawSermonGlobalTimeline();
+   });
    input.addEventListener('change',()=>void saveField(input.dataset.instrumentalField,input));
   });
+  sourceEditor.addEventListener('toggle',()=>{if(sourceEditor.open)void loadSermonInstrumentalWaveform(track.id).catch(error=>{$('sermonInstrumentalStatus').textContent=`Onde de « ${track.fileName} » impossible à préparer : ${error.message}`;});});
+  sourceCanvas.addEventListener('pointerdown',event=>{
+   const state=getSermonInstrumentalWaveformState(track.id);   if(!state||sermonAudioEditing||sermonAudioStarting||sermonAudioRecorder||sermonVideoExporting||event.button!==0)return;
+   const bounds=sourceCanvas.getBoundingClientRect();if(bounds.width<=0)return;
+   const timeMs=Math.max(0,Math.min(state.durationMs,(event.clientX-bounds.left)/bounds.width*state.durationMs)),toleranceMs=Math.max(250,state.durationMs*12/bounds.width);
+   const startDistance=Math.abs(timeMs-state.selectionStartMs),endDistance=Math.abs(timeMs-state.selectionEndMs),hasSelection=state.selectionEndMs-state.selectionStartMs>=100;
+   const mode=hasSelection&&Math.min(startDistance,endDistance)<=toleranceMs?(startDistance<=endDistance?'start':'end'):'new';
+   sermonInstrumentalWaveformPointer={trackId:track.id,startX:event.clientX,startMs:timeMs,mode,originalStartMs:state.selectionStartMs,originalEndMs:state.selectionEndMs,moved:false};sourceCanvas.setPointerCapture(event.pointerId);
+  });
+  sourceCanvas.addEventListener('pointermove',event=>{
+   const gesture=sermonInstrumentalWaveformPointer,state=getSermonInstrumentalWaveformState(track.id);if(!gesture||gesture.trackId!==track.id||!state)return;
+   if(Math.abs(event.clientX-gesture.startX)>6)gesture.moved=true;if(!gesture.moved)return;
+   const bounds=sourceCanvas.getBoundingClientRect(),timeMs=Math.max(0,Math.min(state.durationMs,(event.clientX-bounds.left)/bounds.width*state.durationMs));
+   if(gesture.mode==='start')setSermonInstrumentalSourceSelection(track.id,Math.min(timeMs,gesture.originalEndMs-100),gesture.originalEndMs);
+   else if(gesture.mode==='end')setSermonInstrumentalSourceSelection(track.id,gesture.originalStartMs,Math.max(timeMs,gesture.originalStartMs+100));
+   else setSermonInstrumentalSourceSelection(track.id,gesture.startMs,timeMs);
+  });
+  sourceCanvas.addEventListener('pointerup',event=>{
+   const gesture=sermonInstrumentalWaveformPointer,state=getSermonInstrumentalWaveformState(track.id);if(!gesture||gesture.trackId!==track.id||!state)return;
+   const bounds=sourceCanvas.getBoundingClientRect(),timeMs=Math.max(0,Math.min(state.durationMs,(event.clientX-bounds.left)/bounds.width*state.durationMs));
+   if(gesture.mode==='start'&&gesture.moved)setSermonInstrumentalSourceSelection(track.id,Math.min(timeMs,gesture.originalEndMs-100),gesture.originalEndMs);
+   else if(gesture.mode==='end'&&gesture.moved)setSermonInstrumentalSourceSelection(track.id,gesture.originalStartMs,Math.max(timeMs,gesture.originalStartMs+100));
+   else if(gesture.mode==='new'&&gesture.moved)setSermonInstrumentalSourceSelection(track.id,gesture.startMs,timeMs);
+   else if(gesture.mode==='new')setSermonInstrumentalSourceSelection(track.id,Math.max(0,timeMs-500),Math.min(state.durationMs,timeMs+500));
+   sermonInstrumentalWaveformPointer=null;
+  });
+  sourceCanvas.addEventListener('pointercancel',()=>{sermonInstrumentalWaveformPointer=null;});
+  sourceControls.querySelectorAll('[data-instrumental-source-field]').forEach(input=>input.addEventListener('input',()=>{
+   const state=getSermonInstrumentalWaveformState(track.id);if(!state)return;
+   let start=Number(sourceControls.querySelector('[data-instrumental-source-field="start"]').value),end=Number(sourceControls.querySelector('[data-instrumental-source-field="end"]').value);
+   if(input.dataset.instrumentalSourceField==='start'&&end-start<100)end=Math.min(state.durationMs,start+100);
+   if(input.dataset.instrumentalSourceField==='end'&&end-start<100)start=Math.max(0,end-100);
+   setSermonInstrumentalSourceSelection(track.id,start,end);
+  }));
   quietPreset.onclick=()=>{volume.value='20';volumeValue.textContent='20 %';void saveField('volume',volume);};
   remove.onclick=async()=>{
+   if(sermonAudioEditing||sermonAudioStarting||sermonAudioRecorder||sermonVideoExporting)return;
    sermonState.instrumentalSegments=cleanSermonInstrumentalSegments(sermonState.instrumentalSegments).filter(item=>item.id!==track.id);
    if(await persistSermonState()){$('sermonInstrumentalStatus').textContent=`« ${track.fileName} » a été retiré du mixage.`;renderSermonInstrumentals();}
    else $('sermonInstrumentalStatus').textContent='Impossible de retirer cette piste du mixage.';
   };
  }
- $('addSermonInstrumental').disabled=sermonAudioEditing||sermonAudioStarting||sermonVideoExporting||cleanSermonInstrumentalSegments(sermonState.instrumentalSegments).length>=20;
+ $('addSermonInstrumental').disabled=sermonAudioEditing||sermonAudioStarting||sermonAudioRecorder||sermonVideoExporting||cleanSermonInstrumentalSegments(sermonState.instrumentalSegments).length>=20;
+ drawSermonGlobalTimeline();
+ if(options.refreshTimeline!==false)void renderSermonGlobalTimeline();
 }
 async function addSermonInstrumental(){
  const input=$('sermonInstrumentalFile'),file=input.files?.[0];
+ if(sermonAudioEditing||sermonAudioStarting||sermonAudioRecorder||sermonVideoExporting){$('sermonInstrumentalStatus').textContent='Attends la fin de l’enregistrement, de la modification ou de l’export avant d’ajouter une musique.';return;}
  if(!file){$('sermonInstrumentalStatus').textContent='Choisis d’abord un fichier instrumental audio.';return;}
  if(cleanSermonInstrumentalSegments(sermonState.instrumentalSegments).length>=20){$('sermonInstrumentalStatus').textContent='Une prédication peut contenir au maximum 20 instrumentaux.';return;}
  $('addSermonInstrumental').disabled=true;
@@ -2584,7 +2934,7 @@ async function addSermonInstrumental(){
   const AudioContextConstructor=window.AudioContext||window.webkitAudioContext;if(!AudioContextConstructor)throw Error('La lecture des fichiers audio n’est pas prise en charge dans ce navigateur.');
   audioContext=new AudioContextConstructor();const decoded=await audioContext.decodeAudioData(await file.arrayBuffer());
   if(!decoded.length||!decoded.duration)throw Error('Le fichier instrumental est vide ou illisible.');
-  const id=crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(36).slice(2)}`,next=[...cleanSermonInstrumentalSegments(sermonState.instrumentalSegments),{id,fileName:file.name||'Instrumental',blob:file,mimeType:file.type||'audio/wav',startMs:0,endMs:0,volume:18}];
+  const id=crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(36).slice(2)}`,next=[...cleanSermonInstrumentalSegments(sermonState.instrumentalSegments),{id,fileName:file.name||'Instrumental',blob:file,mimeType:file.type||'audio/wav',startMs:0,endMs:0,volume:18,sourceCuts:[]}];
   sermonState.instrumentalSegments=next;
   if(!await persistSermonState())throw Error('Le fichier a été décodé, mais sa sauvegarde dans la prédication a échoué.');
   input.value='';$('sermonInstrumentalStatus').textContent=`« ${file.name} » ajouté. Par défaut, il couvre toute la vidéo; règle son début et sa fin pour le placer dans une partie précise.`;
@@ -2885,6 +3235,24 @@ function createSermonProcessedAudioBuffer(audioContext,decoded,segment,audioSpee
  }
  return output;
 }
+function createSermonInstrumentalLoop(audioContext,decoded,track){
+ const durationMs=Math.round(decoded.duration*1000),cuts=cleanSermonInstrumentalCuts(track.sourceCuts,durationMs),ranges=[];
+ let cursorMs=0;
+ for(const cut of cuts){if(cut.startMs>cursorMs)ranges.push({startMs:cursorMs,endMs:cut.startMs});cursorMs=Math.max(cursorMs,cut.endMs);}
+ if(cursorMs<durationMs)ranges.push({startMs:cursorMs,endMs:durationMs});
+ const sampleRate=decoded.sampleRate,frameRanges=ranges.map(range=>({start:Math.max(0,Math.min(decoded.length,Math.round(range.startMs*sampleRate/1000))),end:Math.max(0,Math.min(decoded.length,Math.round(range.endMs*sampleRate/1000)))})).filter(range=>range.end>range.start);
+ const frameCount=frameRanges.reduce((total,range)=>total+range.end-range.start,0);
+ if(!frameCount)throw Error(`Toutes les portions de l’instrumental « ${track.fileName} » ont été coupées. Annule une coupe avant l’export.`);
+ const samples=new Float32Array(frameCount),channels=Array.from({length:decoded.numberOfChannels},(_,index)=>decoded.getChannelData(index)),weight=1/channels.length;
+ let outputOffset=0;
+ for(const range of frameRanges){
+  const length=range.end-range.start;
+  for(const channel of channels)for(let frame=0;frame<length;frame++)samples[outputOffset+frame]+=channel[range.start+frame]*weight;
+  outputOffset+=length;
+ }
+ const buffer=audioContext.createBuffer(1,frameCount,sampleRate);buffer.copyToChannel(samples,0);
+ return{buffer,samples};
+}
 function mixSermonInstrumentals(audioContext,voiceBuffer,instrumentals,timelineStartSeconds,isLastSegment,duckState){
  if(!instrumentals.length)return voiceBuffer;
  const sampleRate=voiceBuffer.sampleRate,voice=voiceBuffer.getChannelData(0),mixed=audioContext.createBuffer(1,voiceBuffer.length,sampleRate),output=mixed.getChannelData(0),windowSize=Math.max(1,Math.round(sampleRate*.02)),attack=Math.exp(-1/(sampleRate*.04)),release=Math.exp(-1/(sampleRate*.28));
@@ -2929,12 +3297,8 @@ async function createSermonVideoExport(slides,segments,captureFrame,format='yout
    try{decoded=await audioContext.decodeAudioData(await track.blob.arrayBuffer());}
    catch(error){throw Error(`L’instrumental « ${track.fileName} » ne peut pas être décodé : ${error.message}`);}
    if(!decoded.length||!decoded.duration)throw Error(`L’instrumental « ${track.fileName} » est vide ou illisible.`);
-   const samples=new Float32Array(decoded.length);
-   for(let channel=0;channel<decoded.numberOfChannels;channel++){
-    const channelSamples=decoded.getChannelData(channel),weight=1/decoded.numberOfChannels;
-    for(let frame=0;frame<channelSamples.length;frame++)samples[frame]+=channelSamples[frame]*weight;
-   }
-   instrumentalBuffers.push({...track,buffer:decoded,samples});
+   const loop=createSermonInstrumentalLoop(audioContext,decoded,track);
+   instrumentalBuffers.push({...track,...loop});
   }
  }catch(error){if(audioContext.state!=='closed')await audioContext.close();throw error;}
  canvas.width=videoFormat.width;canvas.height=videoFormat.height;
@@ -3426,7 +3790,7 @@ async function initializeSermon(){
   $('applySermonAudioSelectionVolume').onclick=()=>void saveSermonAudioSelectionEffect('volume',Number($('sermonAudioSelectionVolume').value));
   $('applySermonAudioSelectionSpeed').onclick=()=>void saveSermonAudioSelectionEffect('speed',Number($('sermonAudioSelectionSpeed').value));
   $('resetSermonAudioSelectionEffects').onclick=()=>void clearSermonAudioSelectionEffects();
-  $('sermonAudioGlobalSpeed').oninput=()=>{sermonState.audioSpeed=cleanSermonAudioSpeed($('sermonAudioGlobalSpeed').value);updateSermonAudioEffectLabels();applySermonAudioEffectsAtTime();};
+  $('sermonAudioGlobalSpeed').oninput=()=>{sermonState.audioSpeed=cleanSermonAudioSpeed($('sermonAudioGlobalSpeed').value);updateSermonAudioEffectLabels();applySermonAudioEffectsAtTime();drawSermonGlobalTimeline();};
   $('sermonAudioGlobalSpeed').onchange=()=>void setSermonAudioGlobalSpeed($('sermonAudioGlobalSpeed').value);
   $('sermonAudioSelectionVolume').oninput=updateSermonAudioEffectLabels;
   $('sermonAudioSelectionSpeed').oninput=updateSermonAudioEffectLabels;
@@ -3546,7 +3910,7 @@ async function serializeBackupSermon(sermon){
   const{blob,undoBlob,undoDurationMs,undoVolumeRanges,undoSpeedRanges,...metadata}=segment;return{...metadata,dataUrl:await readBlobAsDataUrl(blob)};
  }));
  const instrumentalSegments=await Promise.all(cleanSermonInstrumentalSegments(sermon.instrumentalSegments).map(async track=>{
-  const{blob,...metadata}=track;return{...metadata,dataUrl:await readBlobAsDataUrl(blob)};
+  const{blob,undoSourceCuts,...metadata}=track;return{...metadata,dataUrl:await readBlobAsDataUrl(blob)};
  }));
  return{...sermon,audioSegments,instrumentalSegments,audioSpeed:cleanSermonAudioSpeed(sermon.audioSpeed)};
 }
@@ -3601,12 +3965,13 @@ async function validateBackupSermon(sermon,index,version){
   if(sermon.instrumentalSegments!==undefined&&(!Array.isArray(sermon.instrumentalSegments)||sermon.instrumentalSegments.length>20))throw Error(`La liste des instrumentaux de la prédication ${index+1} est invalide.`);
   for(const track of sermon.instrumentalSegments||[]){
    if(!track||typeof track.id!=='string'||!track.id||typeof track.fileName!=='string'||typeof track.mimeType!=='string'||!track.mimeType.startsWith('audio/')||!Number.isFinite(Number(track.startMs))||Number(track.startMs)<0||!Number.isFinite(Number(track.endMs))||Number(track.endMs)<0||!Number.isFinite(Number(track.volume))||Number(track.volume)<0||Number(track.volume)>100||typeof track.dataUrl!=='string')throw Error(`Un instrumental de la prédication ${index+1} est invalide.`);
+   if(track.sourceCuts!==undefined&&(!Array.isArray(track.sourceCuts)||track.sourceCuts.length>200||track.sourceCuts.some(range=>!range||!Number.isFinite(Number(range.startMs))||!Number.isFinite(Number(range.endMs))||Number(range.startMs)<0||Number(range.endMs)-Number(range.startMs)<100)))throw Error(`Les coupes de l’instrumental de la prédication ${index+1} sont invalides.`);
    const comma=track.dataUrl.indexOf(','),header=comma>5?track.dataUrl.slice(5,comma):'',encoded=comma>0?track.dataUrl.slice(comma+1):'',dataMime=header.endsWith(';base64')?header.slice(0,-7):'';
    if(dataMime.toLowerCase()!==track.mimeType.toLowerCase()||!encoded||!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/u.test(encoded))throw Error(`Le format de l’instrumental de la prédication ${index+1} est invalide.`);
    let binary;try{binary=atob(encoded);}catch{throw Error(`L’instrumental de la prédication ${index+1} est corrompu.`);}
    if(!binary.length)throw Error(`L’instrumental de la prédication ${index+1} est vide.`);
    const bytes=new Uint8Array(binary.length);for(let position=0;position<binary.length;position++)bytes[position]=binary.charCodeAt(position);
-   const{dataUrl,...metadata}=track;instrumentalSegments.push({...metadata,blob:new Blob([bytes],{type:track.mimeType})});
+   const{dataUrl,...metadata}=track;instrumentalSegments.push({...metadata,sourceCuts:cleanSermonInstrumentalCuts(metadata.sourceCuts),undoSourceCuts:null,blob:new Blob([bytes],{type:track.mimeType})});
   }
  }
  const currentIndex=Math.max(0,Math.min(Number(sermon.currentIndex)||0,Math.max(0,slides.length-1)));
