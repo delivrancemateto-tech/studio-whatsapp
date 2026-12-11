@@ -1,5 +1,5 @@
-const CACHE='studio-whatsapp-v172';
-const FILES=['./','./index.html','./manifest.webmanifest?v=2','./icon.svg','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./bible-verses.json','./versets-b.json','./modele-bible.jpg','./assets_images/logo-tdg.png','./assets_images/cadre-tdg-dore.png','./assets_images/cadre-tdg-ciel.png','./assets_images/cadre-tdg-trone.png','./vendor/mediabunny.min.cjs','./vendor/html2canvas.min.js'];
+const CACHE='studio-whatsapp-v190';
+const FILES=['./','./index.html','./sound-bank.css?v=10','./sound-bank.js?v=9','./manifest.webmanifest?v=2','./icon.svg','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./bible-verses.json','./versets-b.json','./modele-bible.jpg','./assets_images/logo-tdg.png','./assets_images/cadre-tdg-dore.png','./assets_images/cadre-tdg-ciel.png','./assets_images/cadre-tdg-trone.png','./vendor/mediabunny.min.cjs','./vendor/html2canvas.min.js'];
 
 self.addEventListener('install',event=>event.waitUntil((async()=>{
 	const cache=await caches.open(CACHE);
