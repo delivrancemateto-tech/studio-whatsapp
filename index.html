@@ -44,10 +44,10 @@ main{max-width:1100px;margin:auto;padding:14px;display:grid;gap:16px}
 #styleOverlay{position:absolute;inset:0;z-index:1;pointer-events:none}
 .text-layer{position:absolute;left:8%;top:25%;width:84%;min-height:8%;display:flex;justify-content:center;align-items:center;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.28;font-family:Montserrat,Arial,sans-serif;font-size:32px;font-weight:900;font-style:italic;color:white;text-shadow:0 2px 8px #0008;outline:1px dashed transparent;cursor:move;touch-action:none;padding:9px;background:transparent;border-radius:8px;z-index:2;backdrop-filter:none}
 .text-layer.selected,#overlayImage.selected,#captionBox.selected{outline:1px dashed #7da5ff;outline-offset:2px}
-.text-slots{display:grid;width:100%;min-width:0;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.text-slot{display:grid;justify-items:center;gap:3px;padding:7px 4px;min-width:0;max-width:100%;background:#20232d}
-.text-slot-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#3168e8;font-size:25px;line-height:1}
-.text-slot-label{font-size:10px;color:#c8cad2}
+.text-slots{display:grid;width:100%;min-width:0;grid-template-columns:minmax(0,1fr);gap:8px}
+.text-slot{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;max-width:100%;min-height:42px;padding:6px 12px;background:#20232d}
+.text-slot-icon{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#3168e8;font-size:22px;line-height:1}
+.text-slot-label{font-size:12px;color:#c8cad2}
 .text-actions{display:flex;gap:8px}
 .text-actions button{flex:1}
 #textDialog{width:min(92vw,480px);max-height:85dvh;padding:0;border:1px solid #454a59;border-radius:16px;background:#191b23;color:#f7f7fa;box-shadow:0 20px 70px #000b}
@@ -73,9 +73,15 @@ main{max-width:1100px;margin:auto;padding:14px;display:grid;gap:16px}
 .tab.active{background:#294b9a;border-color:#477dff}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:11px}
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field-label{font-size:12px;color:#c8cad2}
 .field[hidden]{display:none!important}
 .field.full{grid-column:1/-1}
 .checkline{display:flex;align-items:center;gap:8px}
+.sermon-verse-template-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px;max-height:210px;overflow:auto;padding:8px;border:1px solid #393d49;border-radius:9px;background:#101219}
+.sermon-verse-template-choice{display:flex;align-items:center;gap:8px;min-width:0;padding:5px;border-radius:6px}
+.sermon-verse-template-choice:hover{background:#ffffff0b}
+.sermon-verse-template-choice input{width:16px;height:16px;flex:0 0 auto}
+.sermon-verse-template-choice span{overflow:hidden;text-overflow:ellipsis}
 input[type=checkbox]{accent-color:#6791ff}
 label{font-size:12px;color:#c8cad2}
 input,select,textarea,button{font:inherit}
@@ -366,6 +372,7 @@ body.sermon-output #sermonOutput{position:fixed;inset:0;display:grid;place-items
 .sermon-teleprompter-content{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) 126px}
 .sermon-teleprompter-screen{display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0;padding:clamp(14px,2.5vw,24px);border:1px solid #ffffff24;border-radius:14px;text-align:center}
 .sermon-teleprompter-screen-label{flex:none;color:#f2d18f;font-size:clamp(10px,1.1vw,13px);font-weight:850;letter-spacing:.1em}
+.sermon-teleprompter-slide-counts{flex:none;color:#ffbbc4;font-size:clamp(11px,1vw,13px);font-variant-numeric:tabular-nums;font-weight:750}
 .sermon-teleprompter-private-screen{max-height:68dvh;justify-content:flex-start;overflow:hidden;gap:8px;padding:clamp(10px,1.4vw,16px);border:2px solid #d45a70;background:linear-gradient(145deg,#3a1c29,#241923 62%,#1b1921);box-shadow:inset 0 0 0 1px #ff8ca326,0 0 28px #d45a7024}
 .sermon-teleprompter-private-screen:focus-visible{outline:2px solid #ff9baa;outline-offset:3px}
 .sermon-teleprompter-private-screen .sermon-teleprompter-screen-label{color:#ff9baa}
@@ -609,7 +616,7 @@ body[data-sermon-template="foi"] .sermon-stage-frame:before{height:4cqw;font-siz
 body[data-sermon-template="foi"] .sermon-output-kind,body[data-sermon-template="foi"] .sermon-stage-kind{display:none}
 body[data-sermon-template="foi"][data-sermon-slide-type="title"] .sermon-output-kind,body[data-sermon-template="foi"][data-sermon-slide-type="title"] .sermon-stage-kind{position:absolute;top:16%;left:12%;right:12%;display:block;width:auto;color:#d8ba9c;font-size:clamp(12px,1.6vw,22px);font-weight:600;letter-spacing:.2em;text-align:center;text-transform:uppercase}
 body[data-sermon-template="foi"][data-sermon-slide-type="title"] .sermon-stage-kind{font-size:1.6cqw}
-body[data-sermon-template="foi"] .sermon-output-brand,body[data-sermon-template="foi"] .sermon-stage-brand,body[data-sermon-template="foi"] .sermon-brand-mark,body[data-sermon-template="foi"] .sermon-output-count,body[data-sermon-template="foi"] .sermon-stage-count{display:none}
+body[data-sermon-template="foi"] .sermon-output-brand,body[data-sermon-template="foi"] .sermon-stage-brand,body[data-sermon-template="foi"] .sermon-brand-mark{display:none}
 body[data-sermon-template="foi"] .sermon-output-heading,body[data-sermon-template="foi"] .sermon-stage-heading{position:absolute;top:25%;left:12%;right:12%;width:auto;max-width:none;max-height:19%;margin:0;overflow:hidden;color:#f4e9da;font-family:"Playfair Display",Georgia,serif;font-size:clamp(30px,5.3vw,72px);font-weight:700;line-height:1.12;text-align:center;text-shadow:none;white-space:pre-line}
 body[data-sermon-template="foi"][data-sermon-slide-type="title"] .sermon-output-heading{max-height:23%;line-height:1.2}
 body[data-sermon-template="foi"][data-sermon-slide-type="title"] .sermon-output-body{top:52%}
@@ -660,7 +667,7 @@ body[data-sermon-template="foi"] .sermon-output-help{display:none}
   header .history-actions{gap:4px;margin-left:auto}
   header .history-actions button{min-width:36px;min-height:38px;padding:6px 8px;font-size:16px}
   .mobile-actions button{min-height:38px;padding:7px 10px;font-size:11px}
-  #mobileDownload{background:#e8c987;border-color:#e8c987;color:#1b2b42}
+  #download{background:#e8c987;border-color:#e8c987;color:#1b2b42}
   main{padding:8px 12px 0;gap:8px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(210px,45dvh) minmax(0,1fr)}
   .music-mode main{min-height:0;grid-template-rows:minmax(0,1fr)}
   .music-mode #editor{max-height:none;min-height:0}
@@ -671,7 +678,6 @@ body[data-sermon-template="foi"] .sermon-output-help{display:none}
   #editor{display:flex;flex-direction:column;min-height:0;overflow-y:auto;overflow-x:hidden;padding:0 0 calc(82px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
   #editor>.panel:first-child{flex:none;padding:14px 13px;border-radius:17px}
   #message{min-height:112px}
-  #editor>.panel:last-child{display:none}
   #editor .panel h2{font-size:16px}
   .tabs{right:12px;bottom:calc(8px + env(safe-area-inset-bottom,0px));left:12px;width:auto;gap:2px;padding:7px 4px 5px;transform:none}
   .tab{display:flex;min-width:0;min-height:52px;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 1px;border-radius:11px;font-size:9px;font-weight:650;line-height:1.1;white-space:nowrap}
@@ -697,7 +703,54 @@ body[data-sermon-template="foi"] .sermon-output-help{display:none}
   .online-verse-search>p.hint{margin:0;font-size:10px;line-height:1.25}
 }
 @media(min-width:850px){.mobile-actions{display:none}}
+.mobile-actions{display:flex;align-items:center;gap:6px;flex:none}
+.mobile-actions button{min-height:38px;padding:7px 10px;font-size:12px}
+header .history-actions{margin-left:auto}
+.workspace-status#status{flex:none;min-height:0;margin:0;padding:3px 20px;color:#526071;font-size:11px}
+.workspace-status:empty{display:none}
+.mobile-tab-select{display:none}
+.poster-tools{position:sticky;top:0;z-index:4;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 12px;padding:4px;border:1px solid #e0e5ed;border-radius:12px;background:#fff}
+.poster-tool{min-width:0;border:0;border-radius:8px;background:transparent;color:#667085;padding:8px 6px;font-size:12px;font-weight:700}
+.poster-tool:hover{background:#f4f6fa;color:#27364c}
+.poster-tool.active{background:#eef2f8;color:#243750}
+@media(max-width:849px){.text-slot{padding:6px 12px}.text-slot-label{font-size:12px}}
+.tab-group{display:flex;align-items:center;gap:4px;padding-right:10px;border-right:1px solid #e7eaf0}
+.tab-group:last-child{padding-right:0;border-right:0}
+.tab-group-label{color:#8892a2;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+@media(min-width:850px){
+  html,body{height:100%;overflow:hidden}
+  body{height:100dvh;display:flex;flex-direction:column}
+  header{position:relative;top:auto;flex:none}
+  .tabs{position:relative;inset:auto;right:auto;bottom:auto;left:auto;display:flex;flex:none;align-items:center;justify-content:center;gap:12px;width:100%;max-width:none;margin:0;padding:7px 12px;border:0;border-bottom:1px solid #e0e5ed;border-radius:0;background:#fff;box-shadow:0 3px 12px #17263b0d;transform:none}
+  .tab{display:flex;align-items:center;gap:5px;padding:8px 9px;border-radius:9px;font-size:12px}
+  .tab.active{border-radius:9px}
+  .tab.active::after{right:10px;left:10px}
+  main{flex:1;min-height:0;width:100%;max-width:none;grid-template-columns:minmax(300px,.85fr) minmax(390px,1.15fr);grid-template-rows:minmax(0,1fr);align-items:stretch;gap:16px;overflow:hidden;padding:14px 18px}
+  .music-mode main{min-height:0;grid-template-rows:minmax(0,1fr)}
+  .music-mode #editor{min-width:0;min-height:0;max-height:100%;overflow:auto}
+  .preview-wrap{position:relative;top:auto;min-width:0;min-height:0;align-items:center;overflow:hidden}
+  #stage{max-height:100%}
+  #editor{min-width:0;min-height:0;max-height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-color:#b9c1ce transparent;scrollbar-width:thin}
+}
+@media(min-width:850px) and (max-width:1100px){
+  .tabs{gap:5px;padding:6px}
+  .tab-group{gap:1px;padding-right:4px}
+  .tab-group-label{display:none}
+  .tab{gap:3px;padding:7px 6px;font-size:11px}
+}
+@media(max-width:849px){
+  .workspace-status#status{padding:3px 12px}
+  .mobile-tab-select{display:flex;flex:none;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid #e0e5ed;background:#fff}
+  .mobile-tab-select>span{flex:none;color:#667085;font-size:11px;font-weight:700}
+  .mobile-tab-select select{min-width:0;min-height:38px;padding:7px 10px;background:#f4f6f9;color:#27364c;font-size:13px;font-weight:700}
+  .tabs{display:none!important}
+  main{flex:1;min-height:0;grid-template-rows:minmax(150px,38dvh) minmax(0,1fr);overflow:hidden;padding:8px 10px 0}
+  .preview-wrap{min-height:0;height:100%;padding:7px;align-items:center;justify-content:center}
+  #editor{min-height:0;overflow:auto;padding:0 0 calc(8px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain;scrollbar-color:#b9c1ce transparent;scrollbar-width:thin}
+  #editor>.panel:first-child{padding:12px}
+}
 </style>
+<link rel="stylesheet" href="./sound-bank.css?v=10">
 </head>
 <body>
 <div id="launchSplash" class="launch-splash hidden" aria-hidden="true">
@@ -710,7 +763,30 @@ body[data-sermon-template="foi"] .sermon-output-help{display:none}
     </g>
   </svg>
 </div>
-<header><span class="brand-mark" aria-hidden="true">✦</span><div class="brand-copy"><h1>Studio WhatsApp</h1><p>Crée tes affiches et vidéos de statut personnalisées.</p></div><div class="history-actions" role="group" aria-label="Historique des modifications"><button id="undoButton" type="button" aria-label="Annuler" title="Annuler" disabled>↶</button><button id="redoButton" type="button" aria-label="Rétablir" title="Rétablir" disabled>↷</button></div><div class="mobile-actions"><button id="mobileDownload" type="button" aria-label="Télécharger l'affiche PNG">↓ PNG</button></div></header>
+<header><span class="brand-mark" aria-hidden="true">✦</span><div class="brand-copy"><h1>Studio WhatsApp</h1><p>Crée tes affiches et vidéos de statut personnalisées.</p></div><div class="history-actions" role="group" aria-label="Historique des modifications"><button id="undoButton" type="button" aria-label="Annuler" title="Annuler" disabled>↶</button><button id="redoButton" type="button" aria-label="Rétablir" title="Rétablir" disabled>↷</button></div><div class="mobile-actions"><button id="download" type="button" class="primary" aria-label="Télécharger l'affiche PNG">↓ PNG</button><button id="resetAll" type="button" aria-label="Créer une nouvelle affiche">Nouvelle</button></div></header>
+<label class="mobile-tab-select" for="mobileTabSelect"><span>Ouvrir un menu</span><select id="mobileTabSelect" aria-label="Choisir un menu">
+  <optgroup label="Affiche"><option value="affiche">Affiche</option></optgroup>
+  <optgroup label="Bibliothèque"><option value="historique">Historique</option><option value="versets">Versets</option></optgroup>
+  <optgroup label="Audio"><option value="musique">Musique</option><option value="banque-sons">Banque de sons</option></optgroup>
+  <optgroup label="Présentation"><option value="predication">Prédication</option></optgroup>
+</select></label>
+<nav class="tabs" role="tablist" aria-label="Menus de Studio">
+  <div class="tab-group">
+    <button id="top-tab-affiche" class="tab active" data-tab="affiche" type="button" role="tab" aria-selected="true" aria-controls="tab-affiche" aria-label="Affiche"><span class="tab-icon" aria-hidden="true">✦</span><span>Affiche</span></button>
+  </div>
+  <div class="tab-group"><span class="tab-group-label">Bibliothèque</span>
+    <button class="tab" data-tab="historique" type="button" role="tab" aria-selected="false" aria-label="Historique"><span class="tab-icon" aria-hidden="true">◷</span><span>Historique</span></button>
+    <button class="tab" data-tab="versets" type="button" role="tab" aria-selected="false" aria-label="Versets"><span class="tab-icon" aria-hidden="true">✦</span><span>Versets</span></button>
+  </div>
+  <div class="tab-group"><span class="tab-group-label">Audio</span>
+    <button class="tab" data-tab="musique" type="button" role="tab" aria-selected="false" aria-label="Musique"><span class="tab-icon" aria-hidden="true">♫</span><span>Musique</span></button>
+    <button class="tab" data-tab="banque-sons" type="button" role="tab" aria-selected="false" aria-label="Banque de sons"><span class="tab-icon" aria-hidden="true">♫</span><span>Sons</span></button>
+  </div>
+  <div class="tab-group"><span class="tab-group-label">Présentation</span>
+    <button class="tab" data-tab="predication" type="button" role="tab" aria-selected="false" aria-label="Prédication"><span class="tab-icon" aria-hidden="true">▤</span><span>Prédication</span></button>
+  </div>
+</nav>
+<div id="status" class="workspace-status" role="status"></div>
 <main>
 <section class="preview-wrap">
  <div class="sermon-preview-stack">
@@ -764,16 +840,19 @@ body[data-sermon-template="foi"] .sermon-output-help{display:none}
   <div class="panel">
     <h2>Personnaliser l'affiche</h2>
 
-
-    <div id="tab-texte">
+    <div id="tab-affiche" role="tabpanel" aria-labelledby="top-tab-affiche">
+      <div class="poster-tools" role="tablist" aria-label="Outils de l'affiche">
+        <button id="poster-tool-texte" class="poster-tool active" type="button" role="tab" aria-selected="true" aria-controls="tab-texte" data-poster-tool="texte">Texte</button>
+        <button id="poster-tool-fond" class="poster-tool" type="button" role="tab" aria-selected="false" aria-controls="tab-fond" data-poster-tool="fond">Fond</button>
+        <button id="poster-tool-image" class="poster-tool" type="button" role="tab" aria-selected="false" aria-controls="tab-image" data-poster-tool="image">Image</button>
+        <button id="poster-tool-format" class="poster-tool" type="button" role="tab" aria-selected="false" aria-controls="tab-format" data-poster-tool="format">Format</button>
+      </div>
+    <div id="tab-texte" role="tabpanel" aria-labelledby="poster-tool-texte">
       <div class="controls">
         <div class="field full">
           <label>Ajouter du texte à l’affiche</label>
           <div class="text-slots" role="group" aria-label="Ajouter jusqu’à quatre blocs de texte">
-            <button type="button" class="text-slot" data-text-slot aria-label="Ajouter un texte, emplacement 1"><span class="text-slot-icon" aria-hidden="true">+</span><span class="text-slot-label">Texte 1</span></button>
-            <button type="button" class="text-slot" data-text-slot aria-label="Ajouter un texte, emplacement 2"><span class="text-slot-icon" aria-hidden="true">+</span><span class="text-slot-label">Texte 2</span></button>
-            <button type="button" class="text-slot" data-text-slot aria-label="Ajouter un texte, emplacement 3"><span class="text-slot-icon" aria-hidden="true">+</span><span class="text-slot-label">Texte 3</span></button>
-            <button type="button" class="text-slot" data-text-slot aria-label="Ajouter un texte, emplacement 4"><span class="text-slot-icon" aria-hidden="true">+</span><span class="text-slot-label">Texte 4</span></button>
+            <button type="button" class="text-slot" data-text-slot aria-label="Ajouter un bloc de texte"><span class="text-slot-icon" aria-hidden="true">+</span><span class="text-slot-label">Ajouter un texte</span></button>
           </div>
           <button type="button" id="crossModeToggle" class="cross-mode-toggle" aria-pressed="false" disabled>✝ Activer le mode Croix</button>
           <button type="button" id="resetCrossWordSizes" class="cross-word-reset" hidden>↻ Rétablir les tailles des mots à 100 %</button>
@@ -783,7 +862,7 @@ body[data-sermon-template="foi"] .sermon-output-help{display:none}
         </div>
         <div class="field full"><label id="sizeLabel" for="size">Taille du texte</label><div class="cross-word-size" id="crossWordSizeControl" hidden><span id="selectedCrossWord" class="hint cross-word-size-label"></span><label for="wordSizePercent" class="hint">Taille de ce mot (% de la taille globale)</label><input id="wordSizePercent" type="number" min="20" max="250" step="1" value="100" aria-label="Pourcentage du mot sélectionné"></div><div class="cross-word-nav" id="crossWordNav" role="group" aria-label="Naviguer entre les mots de la croix" hidden><button type="button" id="previousCrossWord" aria-label="Sélectionner le mot précédent" title="Mot précédent">↑</button><span id="crossWordNavStatus" class="cross-word-nav-status" aria-live="polite"></span><button type="button" id="nextCrossWord" aria-label="Sélectionner le mot suivant" title="Mot suivant">↓</button></div><input id="size" type="range" min="16" max="64" value="32"><span class="hint" id="sizeVal" aria-live="polite">32 px</span></div>
         <div class="field full"><label for="markerColor">Couleur du surlignage</label><div class="row highlight-quick-controls"><input id="markerColor" type="color" value="#fff23b" aria-label="Choisir la couleur du surlignage"><button id="applyQuickHighlight" type="button">Appliquer au bloc</button></div><p class="hint">Sélectionne un passage dans « Modifier le texte », ou laisse tout le texte sans sélection pour surligner le bloc actif.</p></div>
-        <details class="field full mobile-tools" open>
+        <details class="field full mobile-tools">
           <summary>Style et effets</summary>
           <div class="controls">
         <div class="field full"><label for="textLayout">Disposition du texte</label><select id="textLayout"><option value="normal">Texte classique</option><option value="cross">Croix stylée</option></select><p class="hint">En croix, le mot le plus long forme la barre horizontale et les autres mots s’alignent verticalement.</p></div>
@@ -817,7 +896,7 @@ body[data-sermon-template="foi"] .sermon-output-help{display:none}
         </details>
           </div>
         </details>
-        <details class="field full mobile-tools" open>
+        <details class="field full mobile-tools">
           <summary>Signature et options</summary>
           <div class="controls">
         <div class="field full"><label for="signatureText">Signature / référence (facultatif)</label><input id="signatureText" type="text" value="@VOTRE_NOM"></div>
@@ -831,10 +910,10 @@ body[data-sermon-template="foi"] .sermon-output-help{display:none}
       </div>
     </div>
 
-    <div id="tab-fond" class="hidden">
+    <div id="tab-fond" class="hidden" role="tabpanel" aria-labelledby="poster-tool-fond">
       <div class="controls">
         <div class="field full"><label for="backgroundFile">Importer ta page de Bible ou une autre photo</label><input id="backgroundFile" type="file" accept="image/*"></div>
-        <div class="field full"><button id="usePosterTemplate" type="button" class="primary">✦ Utiliser le modèle « Bible ouverte »</button><p class="hint">Photo intégrée sans texte préimprimé. Ajoute tes blocs avec les boutons + de l’onglet Texte.</p></div>
+        <div class="field full"><button id="usePosterTemplate" type="button" class="primary">✦ Utiliser le modèle « Bible ouverte »</button><p class="hint">Photo intégrée sans texte préimprimé. Ajoute ensuite tes blocs avec le bouton « Ajouter un texte » dans Affiche > Texte.</p></div>
         <div class="field full"><button id="useBiblePage" type="button" class="primary">✦ Utiliser une page de Bible intégrée</button><p class="hint">Photographie historique d’une Bible ancienne (domaine public), avec fond texturé de secours si hors connexion. Tu peux aussi importer ta propre photo.</p></div>
         <div class="field full"><label>Couleurs de fond rapides</label><div class="swatches">
           <button class="swatch" style="background:#151515" data-color="#151515" aria-label="Noir"></button>
@@ -847,7 +926,7 @@ body[data-sermon-template="foi"] .sermon-output-help{display:none}
         </div></div>
         <div class="field"><label for="bgColor">Couleur personnalisée</label><input id="bgColor" type="color" value="#151515"></div>
         <div class="field"><label for="shadeOpacity">Voile sombre sur la photo</label><input id="shadeOpacity" type="range" min="0" max="90" value="25"><span class="hint" id="shadeVal">25 %</span></div>
-        <details class="field full mobile-tools" open>
+        <details class="field full mobile-tools">
           <summary>Effets photo</summary>
           <div class="controls">
         <div class="field full"><label for="backgroundBlur">Flou de la photo d'arrière-plan</label><input id="backgroundBlur" type="range" min="0" max="20" value="0"><span class="hint" id="backgroundBlurVal">0 px</span></div>
@@ -869,13 +948,13 @@ body[data-sermon-template="foi"] .sermon-output-help{display:none}
       </div>
     </div>
 
-    <div id="tab-image" class="hidden">
+    <div id="tab-image" class="hidden" role="tabpanel" aria-labelledby="poster-tool-image">
       <div class="controls">
         <div class="field full"><label for="overlayFile">Ajouter un logo ou une image depuis la galerie</label><input id="overlayFile" type="file" accept="image/*"></div>
         <div class="field"><label for="overlaySize">Taille de l'image</label><input id="overlaySize" type="range" min="8" max="65" value="24"></div>
         <div class="field"><label for="overlayOpacity">Opacité</label><input id="overlayOpacity" type="range" min="10" max="100" value="100"></div>
         <div class="field full row"><button id="removeOverlay" class="danger">Supprimer l'image</button><button id="frontOverlay">Mettre l'image au premier plan</button></div>
-        <details class="field full mobile-tools" open>
+        <details class="field full mobile-tools">
           <summary>Ajouter un titre ou un encadré</summary>
           <div class="controls">
         <div class="field full advanced-tools"><p class="hint">Ajoute un titre, une note ou une description dans une forme. Choisis si elle apparaît derrière l’image ou par-dessus, puis déplace-la dans l’aperçu.</p></div>
@@ -893,12 +972,13 @@ body[data-sermon-template="foi"] .sermon-output-help{display:none}
       </div>
     </div>
 
-    <div id="tab-format" class="hidden">
+    <div id="tab-format" class="hidden" role="tabpanel" aria-labelledby="poster-tool-format">
       <div class="controls">
         <div class="field full"><label for="format">Format de publication</label><select id="format"><option value="square">Carré — 1080 × 1080</option><option value="portrait">Portrait — 1080 × 1350</option><option value="story">Story — 1080 × 1920</option></select></div>
         <div class="field full"><button id="centerText">Recentrer le bloc sélectionné</button></div>
         <p class="hint field full">Pour déplacer un élément : pose ton doigt dessus et fais-le glisser. Le fichier PNG sera exporté à la résolution choisie.</p>
       </div>
+    </div>
     </div>
     <div id="tab-historique" class="hidden" role="tabpanel">
       <div class="controls">
@@ -915,7 +995,7 @@ body[data-sermon-template="foi"] .sermon-output-help{display:none}
           <p class="hint">Les prédications mises à la corbeille restent récupérables ici jusqu’à leur suppression définitive.</p>
           <div id="sermonTrashList" class="history-list" aria-live="polite"></div>
         </section>
-        <details class="field full json-import-box backup-actions mobile-tools" open>
+        <details class="field full json-import-box backup-actions mobile-tools">
           <summary>Sauvegarde de l’application</summary>
           <div class="backup-actions">
           <p class="hint">Exporte le brouillon, tes créations enregistrées et tes versets personnels dans un fichier JSON. Tu peux ensuite les restaurer sur cet appareil ou sur un autre navigateur.</p>
@@ -948,7 +1028,7 @@ body[data-sermon-template="foi"] .sermon-output-help{display:none}
           <div id="onlineVerseReview" class="hidden"></div>
           <div id="onlineVerseConfirmActions" class="json-actions hidden"><button type="button" id="confirmOnlineVerses" class="primary">Enregistrer la sélection</button><button type="button" id="cancelOnlineVerses">Annuler</button></div>
         </div>
-        <details class="field full json-import-box mobile-tools" open>
+        <details class="field full json-import-box mobile-tools">
           <summary>Ajouter un seul verset</summary>
           <div class="controls">
           <p class="hint">Colle une référence suivie du texte, ou le texte suivi de sa référence. Le nettoyeur reconnaît les livres bibliques, les numéros de verset, les guillemets et les sigles de traduction courants.</p>
@@ -960,7 +1040,7 @@ body[data-sermon-template="foi"] .sermon-output-help{display:none}
           <details><summary class="hint">Voir les 73 livres reconnus</summary><p class="hint">Genèse, Exode, Lévitique, Nombres, Deutéronome, Josué, Juges, Ruth, 1 Samuel, 2 Samuel, 1 Rois, 2 Rois, 1 Chroniques, 2 Chroniques, Esdras, Néhémie, Esther, Job, Psaumes, Proverbes, Ecclésiaste, Cantique des cantiques, Isaïe, Jérémie, Lamentations, Ézéchiel, Daniel, Osée, Joël, Amos, Abdias, Jonas, Michée, Nahum, Habacuc, Sophonie, Aggée, Zacharie, Malachie, Matthieu, Marc, Luc, Jean, Actes, Romains, 1 Corinthiens, 2 Corinthiens, Galates, Éphésiens, Philippiens, Colossiens, 1 Thessaloniciens, 2 Thessaloniciens, 1 Timothée, 2 Timothée, Tite, Philémon, Hébreux, Jacques, 1 Pierre, 2 Pierre, 1 Jean, 2 Jean, 3 Jean, Jude, Apocalypse, Tobie, Judith, Sagesse, Siracide, Baruch, 1 Maccabées et 2 Maccabées. Les accents, noms alternatifs, formes plurielles et abréviations courantes sont aussi reconnus.</p></details>
           </div>
         </details>
-        <details class="field full json-import-box mobile-tools" open>
+        <details class="field full json-import-box mobile-tools">
           <summary>Importer une bibliothèque (JSON)</summary>
           <div class="controls">
           <p class="hint">Colle ici le JSON généré par ChatGPT ou une autre IA. Les antislashs de mise en forme et espaces HTML sont nettoyés automatiquement ; les réponses JSON en plusieurs fragments sont récupérées si possible. Les doublons et versets proches sont signalés avant l’import ; tu choisis lesquels ajouter. Ils restent enregistrés localement sur cet appareil.</p>
@@ -1042,11 +1122,13 @@ body[data-sermon-template="foi"] .sermon-output-help{display:none}
             <option value="tdg-ciel">Ciel céleste — croix lumineuse</option>
             <option value="tdg-trone">Trône céleste — Bible ouverte</option>
             <option value="foi">Foi sereine — brun et ivoire</option>
-          </select><p class="hint">Le modèle choisi habille toutes les diapositives en format paysage ; les titres et textes restent modifiables.</p><p id="sermonContextStatus" class="hint" role="status" aria-live="polite">Avec « Bible — parchemin surligné », les versets voisins apparaissent floutés ; clique sur l’un d’eux pour l’afficher en principal.</p></div>
+          </select><p class="hint">Ce modèle général s’applique à toutes les diapositives publiques. Tu peux choisir un modèle différent pour chaque diapositive publique dans son formulaire.</p><p id="sermonContextStatus" class="hint" role="status" aria-live="polite">Avec « Bible — parchemin surligné », les versets voisins apparaissent floutés ; clique sur l’un d’eux pour l’afficher en principal.</p></div>
           <div class="field full" id="sermonHighlightField" hidden><label for="sermonHighlightColor">Couleur du surlignage biblique</label><select id="sermonHighlightColor"><option value="orange">Orange — actuel</option><option value="yellow">Jaune doré</option><option value="green">Vert doux</option><option value="blue">Bleu ciel</option><option value="violet">Violet doux</option><option value="rose">Rose</option></select><p class="hint">Choisis une couleur de surlignage pour les versets du modèle Bible. Ce choix est enregistré avec la prédication.</p></div>
           <div class="sermon-compose">
             <div class="field"><label for="sermonSlideType">Type de diapositive</label><select id="sermonSlideType"><option value="verse">Verset</option><option value="title">Titre</option><option value="section">Partie</option><option value="text">Texte / note</option></select></div>
             <div class="field"><label for="sermonSlideVisibility">Visibilité</label><select id="sermonSlideVisibility"><option value="public">Public — projeté à l’assemblée</option><option value="private">Privé — téléprompteur uniquement</option></select></div>
+            <div class="field full" id="sermonVerseTemplateField" hidden><span class="field-label">Styles des versets publics</span><div id="sermonVerseTemplateChoices" class="sermon-verse-template-choices" role="group" aria-label="Styles en rotation pour les versets publics"></div><p class="hint">Coche 2, 3 ou 4 styles (ou davantage) : ils tourneront dans cet ordre sur les versets publics. Un style défini directement sur un verset reste prioritaire. Sans sélection, le modèle général est utilisé.</p></div>
+            <div class="field full" id="sermonSlideTemplateField" hidden><label for="sermonSlideTemplate">Modèle de cette diapositive publique</label><select id="sermonSlideTemplate"><option value="">Modèle par défaut</option></select><p class="hint">Laisse « Modèle par défaut » pour utiliser le modèle des versets (si défini) ou le modèle général. Un choix ici ne modifie que cette diapositive.</p></div>
             <div class="field"><label for="sermonSlideHeading">Titre ou intitulé (facultatif)</label><input id="sermonSlideHeading" type="text" maxlength="120" placeholder="Ex. La promesse de Dieu"></div>
             <div class="field full" id="sermonReferenceField"><label for="sermonSlideReference">Référence biblique</label><input id="sermonSlideReference" type="text" maxlength="80" placeholder="Ex. Romains 8:28"></div>
             <div class="field full"><label for="sermonSlideBody">Contenu de la diapositive</label><textarea id="sermonSlideBody" maxlength="2400" placeholder="Texte à projeter ou texte privé à lire…"></textarea><p class="hint">La visibilité choisie détermine si ce texte est projeté ou réservé au téléprompteur. Pour un verset public, indique la référence ci-dessus et laisse ce champ vide : l’application récupérera le texte biblique complet.</p></div>
@@ -1118,24 +1200,92 @@ body[data-sermon-template="foi"] .sermon-output-help{display:none}
       </div>
     </div>
   </div>
-  <div class="panel" style="margin-top:14px">
-    <h2>Terminer</h2>
-    <div class="actions"><button class="primary" id="download">⬇ Télécharger l'affiche PNG</button><button id="resetAll">Nouvelle affiche</button></div>
-    <div id="status" role="status"></div>
-    <p class="hint">Tes images et créations restent sur cet appareil. La recherche en ligne transmet uniquement la référence et la traduction choisie, jamais tes images ni tes créations.</p>
+  <div id="tab-banque-sons" class="panel hidden" role="tabpanel" aria-labelledby="soundBankTitle">
+    <section id="soundBank" class="sound-bank">
+      <div class="sound-bank-heading">
+        <div>
+          <h2 id="soundBankTitle">Banque de sons</h2>
+          <p class="hint">Enregistre ou découpe tes sons, un par un.</p>
+        </div>
+        <span id="soundBankProgress" class="sound-bank-progress">Aucune liste chargée</span>
+        <button type="button" id="soundBankBack" class="sound-bank-back">← Retour à Studio</button>
+      </div>
+      <div class="sound-bank-mode-switch" role="group" aria-label="Mode de travail">
+        <button type="button" id="soundBankRecordMode" class="active" aria-pressed="true">Enregistrer</button>
+        <button type="button" id="soundBankCutMode" aria-pressed="false">Découper un audio</button>
+      </div>
+      <details id="soundBankPreparation" class="sound-bank-preparation" open>
+        <summary>Préparer la liste ou l’audio</summary>
+        <div class="sound-bank-preparation-content">
+          <div class="sound-bank-card">
+            <div class="sound-bank-import-grid">
+              <div class="field"><label for="soundBankJsonFile">Importer une liste JSON</label><input id="soundBankJsonFile" type="file" accept=".json,application/json"></div>
+              <div class="field"><label for="soundBankJsonText">Ou coller les noms</label><textarea id="soundBankJsonText" rows="3" placeholder='["a", "b", "bonjour"]'></textarea></div>
+              <button type="button" id="soundBankLoadJson" class="primary">Charger les noms</button>
+            </div>
+            <p class="hint">Liste de textes ou objet JSON avec <code>names</code>, <code>items</code> ou <code>words</code>.</p>
+          </div>
+          <div id="soundBankRecordSettings" class="sound-bank-card">
+            <div class="sound-bank-settings">
+              <div class="field"><label for="soundBankDurationMode">Durée de chaque son</label><select id="soundBankDurationMode"><option value="manual">Manuelle</option><option value="fixed">Automatique</option></select></div>
+              <div class="field sound-bank-fixed-duration"><label for="soundBankFixedDuration">Durée fixe (secondes)</label><input id="soundBankFixedDuration" type="number" min="1" max="60" step="1" value="3"></div>
+              <div class="field"><label for="soundBankGap">Pause entre les sons (secondes)</label><input id="soundBankGap" type="number" min="0" max="10" step="1" value="2"></div>
+              <label class="sound-bank-check"><input id="soundBankReviewEach" type="checkbox"><span>Vérifier chaque son avant de continuer</span></label>
+            </div>
+          </div>
+          <div id="soundBankCutSettings" class="sound-bank-card" hidden>
+            <div class="field"><label for="soundBankSourceFile">Importer l’audio à découper</label><input id="soundBankSourceFile" type="file" accept=".m4a,.wav,.aac,.mp3,audio/*"><p id="soundBankSourceStatus" class="hint" role="status">Aucun audio source sélectionné.</p></div>
+            <audio id="soundBankSourceAudio" preload="metadata" hidden></audio>
+          </div>
+        </div>
+      </details>
+      <div id="soundBankCurrentCard" class="sound-bank-current" hidden>
+        <div class="sound-bank-current-title"><span id="soundBankCountdown" aria-live="polite"></span><span id="soundBankCurrentCount"></span></div>
+        <div class="sound-bank-stage">
+          <section class="sound-bank-stage-card sound-bank-stage-now" aria-label="Son actuel">
+            <span>MAINTENANT</span>
+            <strong id="soundBankCurrentName">—</strong>
+          </section>
+          <section class="sound-bank-stage-card sound-bank-stage-next" aria-label="Son suivant">
+            <span id="soundBankNextCount">À SUIVRE</span>
+            <strong id="soundBankNextName">—</strong>
+          </section>
+        </div>
+        <details class="sound-bank-file-options">
+          <summary>Nom du fichier : <span id="soundBankFileNamePreview"></span></summary>
+          <div class="field"><label for="soundBankFileName">Modifier le nom exporté</label><input id="soundBankFileName" type="text" maxlength="120" autocomplete="off"></div>
+        </details>
+        <div id="soundBankWaveEditor">
+          <div class="sound-bank-wave-wrap">
+            <canvas id="soundBankWaveform" width="1200" height="140" role="slider" tabindex="0" aria-label="Onde audio. Glissez pour sélectionner un segment." aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
+            <div class="sound-bank-time"><span id="soundBankSelectionStart">0:00.0</span><span id="soundBankAudioDuration">0:00.0</span><span id="soundBankSelectionEnd">0:00.0</span></div>
+          </div>
+          <div class="sound-bank-trim"><label>Début <input id="soundBankTrimStart" type="range" min="0" max="0" value="0" step="10"></label><label>Fin <input id="soundBankTrimEnd" type="range" min="0" max="0" value="0" step="10"></label></div>
+        </div>
+        <audio id="soundBankClipAudio" controls preload="metadata" hidden></audio>
+        <p id="soundBankStatus" class="hint" role="status" aria-live="polite"></p>
+        <div id="soundBankRecordActions" class="sound-bank-actions">
+          <button type="button" id="soundBankStart" class="primary" disabled>Démarrer</button>
+          <button type="button" id="soundBankPause" disabled>Mettre en pause</button>
+          <button type="button" id="soundBankFinish" disabled>Terminer ce son</button>
+          <button type="button" id="soundBankRedo" disabled>Refaire ce son</button>
+          <button type="button" id="soundBankContinue" hidden>Son suivant →</button>
+        </div>
+        <div id="soundBankCutActions" class="sound-bank-actions" hidden>
+          <button type="button" id="soundBankPlaySelection" disabled>▶ Écouter</button>
+          <button type="button" id="soundBankSaveSegment" class="primary" disabled>Garder et passer au suivant →</button>
+          <button type="button" id="soundBankSkipSegment" disabled>Ignorer ce nom</button>
+        </div>
+        <button type="button" id="soundBankExport" class="sound-bank-export primary" disabled>Exporter les sons (ZIP)</button>
+      </div>
+      <details class="sound-bank-list-card">
+        <summary id="soundBankListSummary">Liste complète</summary>
+        <div id="soundBankItems" class="sound-bank-items"><p class="empty-history">Importe une liste JSON pour commencer.</p></div>
+      </details>
+    </section>
   </div>
 </section>
 </main>
-<nav class="tabs" role="tablist" aria-label="Options de l'affiche">
-  <button class="tab active" data-tab="texte" type="button" role="tab" aria-selected="true" aria-label="Texte"><span class="tab-icon" aria-hidden="true">T</span><span>Texte</span></button>
-  <button class="tab" data-tab="fond" type="button" role="tab" aria-selected="false" aria-label="Arrière-plan"><span class="tab-icon" aria-hidden="true">◉</span><span>Fond</span></button>
-  <button class="tab" data-tab="image" type="button" role="tab" aria-selected="false" aria-label="Image par-dessus"><span class="tab-icon" aria-hidden="true">▧</span><span>Image</span></button>
-  <button class="tab" data-tab="format" type="button" role="tab" aria-selected="false" aria-label="Format"><span class="tab-icon" aria-hidden="true">□</span><span>Format</span></button>
-  <button class="tab" data-tab="historique" type="button" role="tab" aria-selected="false" aria-label="Historique"><span class="tab-icon" aria-hidden="true">◷</span><span>Historique</span></button>
-  <button class="tab" data-tab="versets" type="button" role="tab" aria-selected="false" aria-label="Versets"><span class="tab-icon" aria-hidden="true">✦</span><span>Versets</span></button>
-  <button class="tab" data-tab="musique" type="button" role="tab" aria-selected="false" aria-label="Musique"><span class="tab-icon" aria-hidden="true">♫</span><span>Musique</span></button>
-  <button class="tab" data-tab="predication" type="button" role="tab" aria-selected="false" aria-label="Prédication"><span class="tab-icon" aria-hidden="true">▤</span><span>Prédication</span></button>
-</nav>
 <div id="sermonOutput" aria-live="polite">
   <div class="sermon-output-frame">
     <button class="sermon-scripture-margin sermon-scripture-margin-top" id="sermonOutputScriptureAbove" type="button" aria-label="Afficher le verset précédent comme verset principal" title="Afficher le verset précédent comme verset principal" disabled><span class="sermon-scripture-margin-text"></span><span class="sermon-scripture-margin-action" aria-hidden="true">↑</span></button>
@@ -1174,6 +1324,7 @@ body[data-sermon-template="foi"] .sermon-output-help{display:none}
     <div class="sermon-teleprompter-content">
       <section id="sermonTeleprompterPrivateScreen" class="sermon-teleprompter-screen sermon-teleprompter-private-screen" tabindex="0" aria-label="Écran privé complet, visible uniquement par le prédicateur. La taille du texte s’adapte à l’écran.">
         <span class="sermon-teleprompter-screen-label" id="sermonTeleprompterKind">ÉCRAN PRIVÉ · VOUS SEUL</span>
+        <span class="sermon-teleprompter-slide-counts" id="sermonTeleprompterCounts" aria-live="polite"></span>
         <h3 id="sermonTeleprompterHeading"></h3>
         <div class="sermon-teleprompter-screen-reference" id="sermonTeleprompterReference"></div>
         <div class="sermon-teleprompter-screen-body" id="sermonTeleprompterBody"></div>
@@ -1285,6 +1436,7 @@ body[data-sermon-template="foi"] .sermon-output-help{display:none}
   </form>
 </dialog>
 <script src="./vendor/html2canvas.min.js"></script>
+<script src="./sound-bank.js?v=9"></script>
 <script>
 const $=id=>document.getElementById(id);
 const isSermonOutput=new URLSearchParams(location.search).get('presentation')==='output';
@@ -1318,7 +1470,7 @@ const SERMON_HIGHLIGHT_COLORS={orange:'#F5A623',yellow:'#F6D84A',green:'#A8C96A'
 const SERMON_FOI_SYMBOLS=['♥','✦','✧','☼','⚓','☨','⛛','▲','⚘','☘','⚜','⚖','⚯','☞','•','—','✻'];
 const SERMON_FOI_DEFAULT_SYMBOL='•';
 const SERMON_TEMPLATE_NAMES={classic:'Classique — nuit et or',parchment:'Parchemin — citation élégante',ornate:'Citation fleurie — ivoire et sépia',scripture:'Bible — parchemin surligné',medallion:'Médaillon — citation encadrée',minimal:'Minimaliste — typographie épurée',diagonal:'Veillez et priez — diagonale claire',teal:'Turquoise — titre monumental',ochre:'Ocre — lecture chaleureuse',emerald:'Émeraude — méditation',purple:'Violet — affirmation forte',photo:'Lumière — espérance dramatique',bible:'Bible et prière — clair-obscur',sunset:'Ciel du soir — dégradé doux','tdg-frame':'Cadre doré — croix et Bible','tdg-ciel':'Ciel céleste — croix lumineuse','tdg-trone':'Trône céleste — Bible ouverte',foi:'Foi sereine — brun et ivoire'};
-let sermonState={id:'',title:'',titleKind:'Thème',slides:[],currentIndex:0,queuedSlideId:'',theme:{...DEFAULT_SERMON_THEME},fontScale:1,highlightColor:'orange',audioSpeed:1,instrumentalSegments:[],contextTranslation:'fra_lsg'},sermonSaveTimer=null,sermonChannel=null,editingSermonSlideId=null,sermonBibleVerseRequests=new Map(),sermonMicStream=null,sermonAudioRecorder=null,sermonAudioStarting=false,sermonAudioEditing=false,sermonAudioSamples=[],sermonAudioContext=null,sermonAudioPlaybackContext=null,sermonAudioPlaybackSource=null,sermonAudioPlaybackGain=null,sermonAudioProcessor=null,sermonAudioSampleRate=16000,sermonAudioStartedAt=0,sermonAudioElapsedMs=0,sermonAudioTimer=null,sermonAudioUrl=null,sermonAudioPlaybackSlideId='',sermonAudioWaveform=null,sermonAudioWaveformPointer=null,sermonAudioPreviewSelectionEndMs=null,sermonAudioPlayheadFrame=null,sermonVideoUrl=null,sermonPresentationWindow=null,sermonTeleprompterRenderId=0,sermonVideoReadyResolver=null,sermonVideoExporting=false,sermonVideoExportNavigating=false,sermonMediabunnyPromise=null;
+let sermonState={id:'',title:'',titleKind:'Thème',slides:[],currentIndex:0,queuedSlideId:'',theme:{...DEFAULT_SERMON_THEME},template:'classic',verseTemplates:[],fontScale:1,highlightColor:'orange',audioSpeed:1,instrumentalSegments:[],contextTranslation:'fra_lsg'},sermonSaveTimer=null,sermonChannel=null,editingSermonSlideId=null,sermonBibleVerseRequests=new Map(),sermonMicStream=null,sermonAudioRecorder=null,sermonAudioStarting=false,sermonAudioEditing=false,sermonAudioSamples=[],sermonAudioContext=null,sermonAudioPlaybackContext=null,sermonAudioPlaybackSource=null,sermonAudioPlaybackGain=null,sermonAudioProcessor=null,sermonAudioSampleRate=16000,sermonAudioStartedAt=0,sermonAudioElapsedMs=0,sermonAudioTimer=null,sermonAudioUrl=null,sermonAudioPlaybackSlideId='',sermonAudioWaveform=null,sermonAudioWaveformPointer=null,sermonAudioPreviewSelectionEndMs=null,sermonAudioPlayheadFrame=null,sermonVideoUrl=null,sermonPresentationWindow=null,sermonTeleprompterRenderId=0,sermonVideoReadyResolver=null,sermonVideoExporting=false,sermonVideoExportNavigating=false,sermonMediabunnyPromise=null;
 let sermonGlobalTimelineState=null,sermonGlobalTimelineRequest=0,sermonInstrumentalWaveformPointer=null,sermonInstrumentalPreviewUrl='',sermonInstrumentalPreviewEndMs=null,sermonInstrumentalPreviewFrame=null,sermonGlobalMixPreviewRequest=0,sermonGlobalMixPreviewUrl='',sermonSlideMixPreviewUrl='',sermonGlobalMixPreviewBuilding=false;
 const sermonGlobalWaveformCache=new Map(),sermonInstrumentalWaveforms=new Map();
 const setStatus=t=>$('status').textContent=t;
@@ -1327,7 +1479,7 @@ function cleanSermonFoiSymbol(value){return typeof value==='string'&&SERMON_FOI_
 function colorWithOpacity(hex,opacity){const value=String(hex||'#b45cff').replace('#','');if(!/^[\da-f]{6}$/i.test(value))return`rgba(180,92,255,${opacity})`;return`rgba(${parseInt(value.slice(0,2),16)},${parseInt(value.slice(2,4),16)},${parseInt(value.slice(4,6),16)},${opacity})`;}
 function captureTextSettings(){return Object.fromEntries(textStyleFields.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]));}
 function loadTextSettings(settings={}){for(const id of textStyleFields){if(settings[id]===undefined)continue;const input=$(id);if(input.type==='checkbox')input.checked=Boolean(settings[id]);else input.value=settings[id];}}
-function updateTextBlockControls(){const slots=[...document.querySelectorAll('[data-text-slot]')],full=textLayers.length>=4,cross=isCrossMode();slots.forEach(button=>{button.disabled=full;button.title=full?'Quatre blocs maximum':'Ajouter un bloc de texte';});$('editText').disabled=!textLayer;$('removeText').disabled=!textLayer;$('crossModeToggle').disabled=!textLayer;$('resetCrossWordSizes').hidden=!cross;$('textMoveHint').textContent=cross?'Fais glisser n’importe quel mot sur l’aperçu pour déplacer toute la croix.':'Ajoute jusqu’à quatre blocs indépendants, puis touche un bloc sur l’aperçu pour le sélectionner et le déplacer.';$('textBlockStatus').textContent=textLayer?`Bloc ${textLayers.indexOf(textLayer)+1} sur ${textLayers.length} sélectionné · ${textLayers.length}/4 blocs utilisés.${cross?' Touche un mot ou utilise les flèches ↑ ↓ pour régler sa taille.':''}`:textLayers.length?`${textLayers.length}/4 blocs utilisés. Touche un bloc sur l’affiche pour le sélectionner.`:'Aucun bloc de texte ajouté.';syncCrossModeButton();syncWordSizeControl();}
+function updateTextBlockControls(){const slots=[...document.querySelectorAll('[data-text-slot]')],full=textLayers.length>=4,cross=isCrossMode();slots.forEach(button=>{button.disabled=full;button.title=full?'Quatre blocs maximum':'Ajouter un bloc de texte';button.setAttribute('aria-label',full?'Limite de quatre blocs de texte atteinte':`Ajouter un texte, ${textLayers.length}/4 blocs utilisés`);});$('editText').disabled=!textLayer;$('removeText').disabled=!textLayer;$('crossModeToggle').disabled=!textLayer;$('resetCrossWordSizes').hidden=!cross;$('textMoveHint').textContent=cross?'Fais glisser n’importe quel mot sur l’aperçu pour déplacer toute la croix.':'Ajoute jusqu’à quatre blocs indépendants, puis touche un bloc sur l’aperçu pour le sélectionner et le déplacer.';$('textBlockStatus').textContent=textLayer?`Bloc ${textLayers.indexOf(textLayer)+1} sur ${textLayers.length} sélectionné · ${textLayers.length}/4 blocs utilisés.${cross?' Touche un mot ou utilise les flèches ↑ ↓ pour régler sa taille.':''}`:textLayers.length?`${textLayers.length}/4 blocs utilisés. Touche un bloc sur l’affiche pour le sélectionner.`:'Aucun bloc de texte ajouté.';syncCrossModeButton();syncWordSizeControl();}
 function addTextLayer(value,role='paragraph',segments=[],settings=null,position=null,wordSizes=null,selectedWordIndex=null){
   if(textLayers.length>=4){setStatus('Tu peux ajouter jusqu’à quatre blocs de texte.');return null;}
   const template=textLayerTemplate,el=textLayers.length?template.cloneNode(false):template;
@@ -1480,7 +1632,7 @@ $('glowColor').addEventListener('change',()=>{updateStyleOverlay();queueDraft();
 $('glowColor').parentElement.querySelectorAll('[data-glow-color]').forEach(button=>button.onclick=()=>{$('glowColor').value=button.dataset.glowColor;updateStyleOverlay();queueDraft();});
 $('vignetteOpacity').addEventListener('input',()=>{updateStyleOverlay();queueDraft();});
 function applyCustomHighlight(){if(!textLayer){setStatus('Ajoute ou sélectionne d’abord un bloc de texte.');return;}const input=$('message'),start=input.selectionStart===input.selectionEnd?0:input.selectionStart,end=input.selectionStart===input.selectionEnd?input.value.length:input.selectionEnd;if(end<=start){setStatus('Ajoute d’abord du texte pour appliquer le surlignage.');return;}replaceSegmentRange(start,end,{highlight:'marker-custom',markerColor:$('markerColor').value,markerMode:$('markerMode').value,markerOpacity:Number($('markerOpacity').value)});updateText();queueDraft();setStatus('Surlignage personnalisé appliqué.');}
-$('presetBible').onclick=()=>{document.querySelector('.tab[data-tab="fond"]').click();$('backgroundFile').click();};
+$('presetBible').onclick=()=>{openAfficheTool('fond');$('backgroundFile').click();};
 $('applyQuickHighlight').onclick=applyCustomHighlight;
 $('markerColor').addEventListener('input',queueDraft);
 $('markerMode').addEventListener('change',queueDraft);
@@ -1491,7 +1643,7 @@ $('clearSegmentStyles').onclick=()=>{if(!textLayer)return;textSegments=[];update
 function fitStage(){if(!window.matchMedia('(max-width:849px)').matches){stage.style.width='';stage.style.height='';fitTextLayer();return;}const preview=document.querySelector('.preview-wrap'),bounds=preview.getBoundingClientRect();if(bounds.width<=0||bounds.height<=0)return;const style=getComputedStyle(preview),availableWidth=bounds.width-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),availableHeight=bounds.height-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom),ratio=format==='square'?1:format==='portrait'?4/5:9/16,width=Math.min(availableWidth,availableHeight*ratio);if(width<=0)return;stage.style.width=width+'px';stage.style.height=width/ratio+'px';fitTextLayer();}
 function snapshot(){const values=Object.fromEntries(stateFields.map(id=>{const input=$(id);return[id,input.type==='checkbox'?input.checked:input.value];}));values.message=textLayer?textLayer._textValue:'';return{values,music:{title:$('musicTitle').value,artist:$('musicArtist').value,titleAuto:$('musicTitle').dataset.autoTitle==='true',model:$('musicModel').value,liked:musicLiked,clipStart:musicClipStartTime,clipDuration:$('musicClipDuration').value,maxDuration:$('musicDuration').value},bgUrl,overlayUrl,overlayOnTop,captionVisible:getComputedStyle(caption).display!=='none',segments:textSegments.map(segment=>({...segment,style:{...segment.style}})),textLayers:textLayers.map(el=>({text:el._textValue,role:el._textRole,segments:(el._segments||[]).map(segment=>({...segment,style:{...segment.style}})),settings:{...el._settings,crossWordIndex:el._selectedCrossWordIndex},wordSizes:[...(el._crossWordSizes||[])],position:{left:el.style.left,top:el.style.top,width:el.style.width,auto:el._autoPosition}})),selectedTextIndex:textLayers.indexOf(textLayer),signatureHidden:signature.classList.contains('hidden'),signaturePosition:{left:signature.style.left,top:signature.style.top,bottom:signature.style.bottom},overlayPosition:{left:overlay.style.left,top:overlay.style.top},captionPosition:{left:caption.style.left,top:caption.style.top,width:caption.style.width}};}
 function restore(data){if(!data)return;for(const[id,value]of Object.entries(data.values||{})){const input=$(id);if(!input)continue;if(input.type==='checkbox')input.checked=Boolean(value);else input.value=value??'';}if(data.music){$('musicTitle').value=data.music.title||'';$('musicTitle').dataset.autoTitle=String(Boolean(data.music.titleAuto));$('musicArtist').value=data.music.artist||'';$('musicModel').value=data.music.model==='card'?'card':'vinyl';musicLiked=Boolean(data.music.liked);$('musicLikeToggle').setAttribute('aria-pressed',String(musicLiked));$('musicLikeToggle').textContent=musicLiked?'♥ Aimé':'♡ J’aime';musicClipStartTime=Math.max(0,Number(data.music.clipStart)||0);if(data.music.clipDuration)$('musicClipDuration').value=data.music.clipDuration;if(data.music.maxDuration)$('musicDuration').value=data.music.maxDuration;$('musicSceneField').hidden=$('musicModel').value!=='card';}bgUrl=data.bgUrl||null;overlayUrl=data.overlayUrl||null;overlayOnTop=data.overlayOnTop!==false;for(const[element,position]of[[signature,data.signaturePosition],[overlay,data.overlayPosition],[caption,data.captionPosition]])if(position)for(const[property,value]of Object.entries(position))element.style[property]=value??'';signature.classList.toggle('hidden',Boolean(data.signatureHidden));bgImage.style.display=bgUrl?'block':'none';if(bgUrl)bgImage.src=bgUrl;else bgImage.removeAttribute('src');overlay.style.display=overlayUrl?'block':'none';if(overlayUrl)overlay.src=overlayUrl;else overlay.removeAttribute('src');overlay.style.width=$('overlaySize').value+'%';overlay.style.opacity=Number($('overlayOpacity').value)/100;caption.style.display=data.captionVisible?'flex':'none';$('showCaption').textContent=data.captionVisible?'Masquer l’encadré':'Ajouter l’encadré';clearTextLayers();if(Array.isArray(data.textLayers)){for(const layer of data.textLayers){if(typeof layer?.text!=='string')continue;addTextLayer(layer.text,layer.role==='title'?'title':'paragraph',Array.isArray(layer.segments)?layer.segments:[],layer.settings||captureTextSettings(),layer.position||null,layer.wordSizes||null);}const selected=data.selectedTextIndex;if(Number.isInteger(selected)&&selected>=0&&selected<textLayers.length)select(textLayers[selected]);else{for(const layer of textLayers)layer.classList.remove('selected');textLayer=null;textSegments=[];updateTextBlockControls();}}else if(typeof data.values?.message==='string'&&data.values.message){const legacyPosition=data.textPosition||null;addTextLayer(data.values.message,'paragraph',Array.isArray(data.segments)?data.segments:[],captureTextSettings(),legacyPosition);}else updateTextBlockControls();lastMessageValue=textLayer?textLayer._textValue:'';syncOverlayLayers();stage.style.background=$('bgColor').value;shade.style.opacity=Number($('shadeOpacity').value)/100;$('shadeVal').textContent=$('shadeOpacity').value+' %';format=$('format').value;stage.style.aspectRatio=format==='square'?'1 / 1':format==='portrait'?'4 / 5':'9 / 16';setBgBlur();updateStyleOverlay();updateText();fitStage();updateMusicClipControls();renderMusicPreview();}
-function openDatabase(){if(db)return Promise.resolve(db);if(dbReadyPromise)return dbReadyPromise;dbReadyPromise=new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(Error('IndexedDB indisponible'));return;}const request=indexedDB.open('studio-whatsapp-creations',3);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('projects'))request.result.createObjectStore('projects',{keyPath:'id'});if(!request.result.objectStoreNames.contains('musicAssets'))request.result.createObjectStore('musicAssets',{keyPath:'id'});if(!request.result.objectStoreNames.contains('sermons'))request.result.createObjectStore('sermons',{keyPath:'id'});};request.onsuccess=()=>{db=request.result;db.onversionchange=()=>db.close();resolve(db);};request.onerror=()=>reject(request.error);});return dbReadyPromise;}
+function openDatabase(){if(db)return Promise.resolve(db);if(dbReadyPromise)return dbReadyPromise;dbReadyPromise=new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(Error('IndexedDB indisponible'));return;}const request=indexedDB.open('studio-whatsapp-creations',4);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('projects'))request.result.createObjectStore('projects',{keyPath:'id'});if(!request.result.objectStoreNames.contains('musicAssets'))request.result.createObjectStore('musicAssets',{keyPath:'id'});if(!request.result.objectStoreNames.contains('sermons'))request.result.createObjectStore('sermons',{keyPath:'id'});if(!request.result.objectStoreNames.contains('soundSessions'))request.result.createObjectStore('soundSessions',{keyPath:'id'});};request.onsuccess=()=>{db=request.result;db.onversionchange=()=>db.close();resolve(db);};request.onerror=()=>reject(request.error);});return dbReadyPromise;}
 function store(mode,operation){return new Promise((resolve,reject)=>{const transaction=db.transaction('projects',mode),request=operation(transaction.objectStore('projects'));transaction.oncomplete=()=>resolve(request.result);transaction.onerror=()=>reject(transaction.error||request.error);transaction.onabort=()=>reject(transaction.error);});}
 function storeMusicAsset(id,file){return new Promise((resolve,reject)=>{const transaction=db.transaction('musicAssets','readwrite'),assets=transaction.objectStore('musicAssets'),request=file?assets.put({id,blob:file,name:file.name,type:file.type}):assets.delete(id);transaction.oncomplete=()=>resolve();transaction.onerror=()=>reject(transaction.error||request.error);transaction.onabort=()=>reject(transaction.error);});}
 function readMusicAssets(){return new Promise((resolve,reject)=>{const transaction=db.transaction('musicAssets','readonly'),request=transaction.objectStore('musicAssets').getAll();request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
@@ -1518,16 +1670,34 @@ function applySermonTheme(theme){
  root.style.setProperty('--sermon-text',colors.text);
 }
 function cleanSermonTemplate(value){return value==='classic'||Object.hasOwn(SERMON_TEMPLATE_PALETTES,value)?value:'classic';}
+function cleanSermonVerseTemplates(value,legacyValue){
+ const values=Array.isArray(value)?value:legacyValue?[legacyValue]:[];
+ return[...new Set(values.filter(template=>template==='classic'||Object.hasOwn(SERMON_TEMPLATE_PALETTES,template)))];
+}
+function getSermonSlideTemplate(slide){
+ if(slide?.visibility==='private')return cleanSermonTemplate(sermonState.template);
+ if(slide?.template)return cleanSermonTemplate(slide.template);
+ if(slide?.type==='verse'){
+  const templates=cleanSermonVerseTemplates(sermonState.verseTemplates,sermonState.verseTemplate);
+  if(templates.length){
+   const slideIndex=sermonState.slides.findIndex(item=>item.id===slide.id);
+   const versePosition=sermonState.slides.slice(0,slideIndex<0?sermonState.slides.length:slideIndex+1).filter(item=>item.visibility!=='private'&&item.type==='verse').length-1;
+   return templates[Math.max(0,versePosition)%templates.length];
+  }
+ }
+ return cleanSermonTemplate(sermonState.template);
+}
+function getCurrentSermonPresentationTemplate(){const index=getLastPublicSermonSlideIndex();return getSermonSlideTemplate(index>=0?sermonState.slides[index]:null);}
 function maxSermonFontScale(template){return['tdg-frame','tdg-ciel','tdg-trone'].includes(template)?2.8:1.5;}
 function cleanSermonFontScale(value,template=sermonState.template){const scale=Number(value);return Number.isFinite(scale)?Math.max(.8,Math.min(maxSermonFontScale(template),Math.round(scale*10)/10)):1;}
 function cleanSermonHighlightColor(value){return Object.hasOwn(SERMON_HIGHLIGHT_COLORS,value)?value:'orange';}
 function cleanSermonTranslation(value){return['fra_lsg','fra_jnd','fra_ost'].includes(value)?value:'fra_lsg';}
-function applySermonTemplate(value){
+function applySermonTemplate(value,{syncSelect=true}={}){
  const template=cleanSermonTemplate(value),palette=SERMON_TEMPLATE_PALETTES[template];
  document.body.dataset.sermonTemplate=template;
  const styles=palette?{'--sermon-bg':palette.background,'--sermon-bg-light':palette.light,'--sermon-bg-dark':palette.dark,'--sermon-accent':palette.accent,'--sermon-text':palette.text}:{'--sermon-bg':null,'--sermon-bg-light':null,'--sermon-bg-dark':null,'--sermon-accent':null,'--sermon-text':null};
  for(const[name,color]of Object.entries(styles)){if(color)document.body.style.setProperty(name,color);else document.body.style.removeProperty(name);}
- const select=$('sermonTemplate');if(select&&select.value!==template)select.value=template;
+ const select=$('sermonTemplate');if(syncSelect&&select&&select.value!==template)select.value=template;
  return template;
 }
 function normalizeSermonLiteral(value){return String(value||'').normalize('NFC').replace(/\s+/gu,' ').trim();}
@@ -1583,9 +1753,11 @@ function parseSermonJson(source){
   if(!slide||typeof slide!=='object'||Array.isArray(slide))throw Error(`La diapositive ${index+1} doit être un objet JSON.`);
   if(!['title','section','verse','text'].includes(slide.type))throw Error(`Type invalide à la diapositive ${index+1} : utilise title, section, verse ou text.`);
   if(slide.visibility!==undefined&&!['public','private'].includes(slide.visibility))throw Error(`Visibilité invalide à la diapositive ${index+1} : utilise "public" ou "private".`);
+  if(slide.template!==undefined&&(typeof slide.template!=='string'||(slide.template!=='classic'&&!Object.hasOwn(SERMON_TEMPLATE_PALETTES,slide.template))))throw Error(`Modèle invalide à la diapositive ${index+1} : choisis un modèle existant.`);
   for(const field of ['heading','reference','body','speakerNotes'])if(slide[field]!==undefined&&typeof slide[field]!=='string')throw Error(`Le champ « ${field} » de la diapositive ${index+1} doit être du texte.`);
   const values={heading:slide.heading||'',reference:slide.reference||'',body:slide.body||'',speakerNotes:slide.speakerNotes||''};
-  const isFoiVerse=sermonState.template==='foi'&&slide.type==='verse',unresolvedLocal=slide.type==='verse'&&slide.textMode==='local'&&!values.body.trim(),symbol=cleanSermonFoiSymbol(slide.symbol);
+  const verseTemplates=cleanSermonVerseTemplates(sermonState.verseTemplates,sermonState.verseTemplate),versePosition=data.slides.slice(0,index+1).filter(item=>item.type==='verse'&&item.visibility!=='private').length-1,effectiveTemplate=slide.visibility==='private'?sermonState.template:slide.template||(verseTemplates.length?verseTemplates[Math.max(0,versePosition)%verseTemplates.length]:sermonState.template);
+  const isFoiVerse=effectiveTemplate==='foi'&&slide.type==='verse',unresolvedLocal=slide.type==='verse'&&slide.textMode==='local'&&!values.body.trim(),symbol=cleanSermonFoiSymbol(slide.symbol);
   if(isFoiVerse&&!symbol)throw Error(`La diapositive ${index+1} doit fournir un champ « symbol » valide : ${SERMON_FOI_SYMBOLS.join(' ')}.`);
   let posterLead='',accentWords=[];
   if(typeof slide.posterLead==='string'&&slide.posterLead.trim()&&slide.posterLead.length<=120&&!/[\r\n]/u.test(slide.posterLead)){
@@ -1606,7 +1778,7 @@ function parseSermonJson(source){
   if(slide.type==='verse'&&slide.textMode==='local'&&values.body.trim())throw Error(`La diapositive verset ${index+1} est en mode local : laisse body vide pour utiliser la Bible de l’application.`);
   if(slide.type==='verse'&&slide.textMode==='full'&&!values.body.trim())throw Error(`La diapositive verset ${index+1} est en mode full : indique le texte complet dans body.`);
   if(values.heading.length>120||values.reference.length>80||values.body.length>2400||values.speakerNotes.length>5000)throw Error(`Un texte de la diapositive ${index+1} dépasse la longueur autorisée.`);
-  const clean=cleanSermonSlide({type:slide.type,visibility:slide.visibility,textMode:slide.textMode,...values,posterLead,accentWords,symbol});
+  const clean=cleanSermonSlide({type:slide.type,visibility:slide.visibility,textMode:slide.textMode,template:slide.template,...values,posterLead,accentWords,symbol});
   if(!clean)throw Error(`La diapositive ${index+1} est vide.`);
   if((clean.type==='title'||clean.type==='section')&&!clean.heading&&!clean.body)throw Error(`La diapositive ${index+1} doit avoir un titre ou un texte.`);
   return clean;
@@ -1656,7 +1828,7 @@ function updateSermonAiPrompt(){
 }
 function updateSermonMessageAiPrompt(){
  const translationName={fra_lsg:'Louis Segond 1910',fra_jnd:'J.N. Darby',fra_ost:'Ostervald'}[sermonState.contextTranslation]||'Louis Segond 1910',foiSymbolOptions=SERMON_FOI_SYMBOLS.map(symbol=>JSON.stringify(symbol)).join(', '),headerKindJson=JSON.stringify(cleanSermonTitleKind(sermonState.titleKind));
- const foiInstructions=sermonState.template==='foi'?`Comme le modèle « Foi sereine » est sélectionné dans l’application, chaque diapositive verse doit aussi fournir posterLead (début exact du verset dans la traduction choisie), accentWords (un ou deux mots exacts du reste du verset) et symbol (un caractère parmi ${foiSymbolOptions}). Ne devine pas ces éléments : si le texte exact manque, demande-le avant de produire le JSON.`:'';
+ const foiInstructions=sermonState.template==='foi'||cleanSermonVerseTemplates(sermonState.verseTemplates,sermonState.verseTemplate).includes('foi')?`Comme le modèle « Foi sereine » est sélectionné dans l’application, chaque diapositive verse doit aussi fournir posterLead (début exact du verset dans la traduction choisie), accentWords (un ou deux mots exacts du reste du verset) et symbol (un caractère parmi ${foiSymbolOptions}). Ne devine pas ces éléments : si le texte exact manque, demande-le avant de produire le JSON.`:'';
  const prompt=[
   'Transforme le message complet fourni par l’utilisateur juste avant ou avec cette consigne en un diaporama compatible avec Studio WhatsApp.',
   'Le schéma JSON de Studio WhatsApp est fixe et commun à toutes les IA. C’est à toi de t’y conformer, jamais à l’application ni à l’utilisateur de s’adapter à ton format. Ne demande pas à l’utilisateur de réparer manuellement ton résultat : vérifie et corrige toi-même le JSON avant de le fournir.',
@@ -1688,6 +1860,7 @@ function cleanSermonSlide(slide){
  if(!slide||typeof slide!=='object')return null;
  const type=['title','section','verse','text'].includes(slide.type)?slide.type:'text';
  const visibility=slide.visibility==='private'?'private':'public';
+ const template=visibility==='public'&&typeof slide.template==='string'&&slide.template?cleanSermonTemplate(slide.template):'';
  const heading=String(slide.heading||'').trim().slice(0,120),reference=String(slide.reference||'').trim().slice(0,80),body=String(slide.body||'').trim().slice(0,2400),speakerNotes=String(slide.speakerNotes||'').trim().slice(0,5000);
  const symbol=type==='verse'?cleanSermonFoiSymbol(slide.symbol):'';
  const unresolvedLocal=type==='verse'&&slide.textMode==='local'&&!body;
@@ -1696,7 +1869,7 @@ function cleanSermonSlide(slide){
  const accentSource=split?.body||body;
  const accentWords=type==='verse'&&Array.isArray(slide.accentWords)?[...new Set(slide.accentWords.filter(word=>typeof word==='string').map(word=>word.trim()).filter(word=>word&&word.length<=80&&!/[\r\n]/u.test(word)&&(unresolvedLocal||findSermonAccentRanges(accentSource,[word]).length)))].slice(0,2):[];
  if(!heading&&!reference&&!body)return null;
- return{id:typeof slide.id==='string'&&slide.id?slide.id:newSermonId(),type,visibility,heading,reference,body,...(speakerNotes?{speakerNotes}:{}),...(posterLead?{posterLead}:{}),...(accentWords.length?{accentWords}:{}),...(symbol?{symbol}:{}),...(type==='verse'?{textMode:slide.textMode==='local'||(!slide.textMode&&!body)?'local':'full'}:{})};
+ return{id:typeof slide.id==='string'&&slide.id?slide.id:newSermonId(),type,visibility,heading,reference,body,...(speakerNotes?{speakerNotes}:{}),...(template?{template}:{}),...(posterLead?{posterLead}:{}),...(accentWords.length?{accentWords}:{}),...(symbol?{symbol}:{}),...(type==='verse'?{textMode:slide.textMode==='local'||(!slide.textMode&&!body)?'local':'full'}:{})};
 }
 function cleanQueuedSermonSlideId(value,slides,currentIndex){
  if(typeof value!=='string'||!value)return'';
@@ -1714,6 +1887,18 @@ function resolveSermonSlideBody(slide){
 function getLastPublicSermonSlideIndex(index=sermonState.currentIndex){
  for(let cursor=Math.min(index,sermonState.slides.length-1);cursor>=0;cursor--)if(sermonState.slides[cursor].visibility!=='private')return cursor;
  return-1;
+}
+function getSermonSlideCounts(index=sermonState.currentIndex){
+ const publicIndex=getLastPublicSermonSlideIndex(index),counts={publicTotal:0,privateTotal:0,publicPosition:0,total:sermonState.slides.length};
+ sermonState.slides.forEach((slide,slideIndex)=>{
+  if(slide.visibility==='private')counts.privateTotal++;
+  else{counts.publicTotal++;if(slideIndex<=publicIndex)counts.publicPosition++;}
+ });
+ return counts;
+}
+function formatSermonSlideCountSummary({publicTotal,privateTotal,total}){
+ const publicLabel=publicTotal===1?'publique':'publiques',privateLabel=privateTotal===1?'privée':'privées';
+ return`${publicTotal} ${publicLabel} · ${privateTotal} ${privateLabel} · ${total} au total`;
 }
 function findPublicSermonSlideIndex(start,direction){
  for(let cursor=start;cursor>=0&&cursor<sermonState.slides.length;cursor+=direction)if(sermonState.slides[cursor].visibility!=='private')return cursor;
@@ -1766,7 +1951,14 @@ function cleanSermonAudioEffectRanges(ranges,durationMs=Number.MAX_SAFE_INTEGER)
 }
 function cleanSermonPresentationState(state){
  const slides=cleanSermonPresentationSlides(Array.isArray(state.slides)?state.slides:[]),currentIndex=Math.max(0,Math.min(Number(state.currentIndex)||0,Math.max(0,slides.length-1))),queuedSlideId=cleanQueuedSermonSlideId(state.queuedSlideId,slides,currentIndex);
- return{id:typeof state.id==='string'?state.id:'',title:typeof state.title==='string'?state.title:'',titleKind:cleanSermonTitleKind(state.titleKind),slides,currentIndex,queuedSlideId:slides.find(slide=>slide.id===queuedSlideId)?.visibility==='private'?'':queuedSlideId,theme:cleanSermonTheme(state.theme),template:cleanSermonTemplate(state.template),fontScale:cleanSermonFontScale(state.fontScale),highlightColor:cleanSermonHighlightColor(state.highlightColor),audioSpeed:cleanSermonAudioSpeed(state.audioSpeed),contextTranslation:cleanSermonTranslation(state.contextTranslation)};
+ return{id:typeof state.id==='string'?state.id:'',title:typeof state.title==='string'?state.title:'',titleKind:cleanSermonTitleKind(state.titleKind),slides,currentIndex,queuedSlideId:slides.find(slide=>slide.id===queuedSlideId)?.visibility==='private'?'':queuedSlideId,theme:cleanSermonTheme(state.theme),template:cleanSermonTemplate(state.template),verseTemplates:cleanSermonVerseTemplates(state.verseTemplates,state.verseTemplate),fontScale:cleanSermonFontScale(state.fontScale,'tdg-frame'),highlightColor:cleanSermonHighlightColor(state.highlightColor),audioSpeed:cleanSermonAudioSpeed(state.audioSpeed),contextTranslation:cleanSermonTranslation(state.contextTranslation)};
+}
+function cleanSermonPublicPresentationState(state){
+ const publicState=cleanSermonPresentationState(state);
+ publicState.slides=publicState.slides.map(slide=>slide.visibility==='private'
+  ?{id:slide.id,type:'text',visibility:'private',heading:'',reference:'',body:'[contenu privé masqué]'}
+  :(({speakerNotes,...publicSlide})=>publicSlide)(slide));
+ return publicState;
 }
 async function loadSermonBibleVerseText(reference,translationId,onLocalFallback=()=>{}){
  const key=`${translationId}:${normalizeVerseForComparison(reference)}`;
@@ -1797,7 +1989,7 @@ async function loadMissingSermonBibleVerses(slides,onProgress=()=>{},translation
    const body=await loadSermonBibleVerseText(slide.reference,translationId,()=>onLocalFallback(slide.reference));
    const hydrated=cleanSermonSlide({...slide,body,textMode:'full'});
    if(!hydrated)throw Error(`Impossible de préparer ${slide.reference} : données invalides après récupération du texte.`);
-   if(sermonState.template==='foi'){
+   if(getSermonSlideTemplate(slide)==='foi'){
     const droppedFields=[];
     if(slide.posterLead&&!hydrated.posterLead)droppedFields.push('accroche');
     if((slide.accentWords||[]).some(word=>!hydrated.accentWords?.includes(word)))droppedFields.push('mots accentués');
@@ -1829,7 +2021,7 @@ function fitSermonOutput(){
  if(!frame||!body||!heading)return;
  body.style.fontSize='';heading.style.fontSize='';frame.style.gap='';
  body.style.overflowY='hidden';
- const baseBodySize=parseFloat(getComputedStyle(body).fontSize),scale=cleanSermonFontScale(sermonState.fontScale);
+ const baseBodySize=parseFloat(getComputedStyle(body).fontSize),scale=cleanSermonFontScale(sermonState.fontScale,getCurrentSermonPresentationTemplate());
  let bodySize=baseBodySize*scale,headingSize=parseFloat(getComputedStyle(heading).fontSize),gapSize=parseFloat(getComputedStyle(frame).rowGap)||16,attempts=0;
  body.style.fontSize=`${bodySize}px`;
  const bodyOverflows=()=>body.scrollHeight>body.clientHeight+4,headingOverflows=()=>heading.scrollHeight>heading.clientHeight+4,frameOverflows=()=>frame.scrollHeight>frame.clientHeight+4;
@@ -1851,7 +2043,7 @@ function fitSermonStagePreview(preview=$('sermonStagePreview'),minimumBodySize=7
  if(!frame||!body||!heading||frame.clientHeight<=0)return;
  body.style.fontSize='';heading.style.fontSize='';frame.style.gap='';
  const baseBodySize=parseFloat(getComputedStyle(body).fontSize);
- let bodySize=baseBodySize*cleanSermonFontScale(sermonState.fontScale),headingSize=parseFloat(getComputedStyle(heading).fontSize),gapSize=parseFloat(getComputedStyle(frame).rowGap)||8,attempts=0;
+ let bodySize=baseBodySize*cleanSermonFontScale(sermonState.fontScale,getCurrentSermonPresentationTemplate()),headingSize=parseFloat(getComputedStyle(heading).fontSize),gapSize=parseFloat(getComputedStyle(frame).rowGap)||8,attempts=0;
  body.style.fontSize=`${bodySize}px`;
  const overflows=()=>body.scrollHeight>body.clientHeight+1||frame.scrollHeight>frame.clientHeight+1;
  while(overflows()&&attempts++<100){
@@ -1864,15 +2056,15 @@ function fitSermonStagePreview(preview=$('sermonStagePreview'),minimumBodySize=7
  syncSermonScriptureMarginFontSize(body,preview.querySelector('.sermon-scripture-margin-top'),preview.querySelector('.sermon-scripture-margin-bottom'));
  updateSermonFoiDividerPosition(frame,body);
 }
-function syncSermonScriptureMarginFontSize(body,above,below){
- if(sermonState.template!=='scripture')return;
+function syncSermonScriptureMarginFontSize(body,above,below,template=getCurrentSermonPresentationTemplate()){
+ if(template!=='scripture')return;
  const bodySize=parseFloat(getComputedStyle(body).fontSize);
  if(!Number.isFinite(bodySize))return;
  const contextSize=`${Math.max(8,bodySize*.75)}px`;
  [above,below].forEach(element=>{if(element)element.style.fontSize=contextSize;});
 }
-function updateSermonFoiDividerPosition(frame,body){
- if(sermonState.template!=='foi'||!frame||!body||frame.clientHeight<=0)return;
+function updateSermonFoiDividerPosition(frame,body,template=getCurrentSermonPresentationTemplate()){
+ if(template!=='foi'||!frame||!body||frame.clientHeight<=0)return;
  frame.classList.toggle('sermon-foi-divider-hidden',body.scrollHeight>body.clientHeight+4);
  const frameRect=frame.getBoundingClientRect(),range=document.createRange();
  range.selectNodeContents(body);
@@ -1887,18 +2079,18 @@ let queuedSermonContextRequestId=0;
 window.addEventListener('resize',()=>{
  cancelAnimationFrame(sermonResizeFrame);
  sermonResizeFrame=requestAnimationFrame(()=>{
-  if(sermonState.template==='scripture')renderSermonPresentation();
+  if(getCurrentSermonPresentationTemplate()==='scripture')renderSermonPresentation();
   else{fitSermonOutput();fitSermonStagePreview();if($('sermonTeleprompterDialog').open){fitSermonTeleprompterPrivateScreen();renderTeleprompterPublicPreview();}}
  });
 });
-function prepareSermonBodyFontScale(element){
+function prepareSermonBodyFontScale(element,template=getCurrentSermonPresentationTemplate()){
  element.style.fontSize='';
  const baseSize=parseFloat(getComputedStyle(element).fontSize)||18;
- element.style.fontSize=`${baseSize*cleanSermonFontScale(sermonState.fontScale)}px`;
+ element.style.fontSize=`${baseSize*cleanSermonFontScale(sermonState.fontScale,template)}px`;
 }
-function updateSermonFontControls(){
- const scale=cleanSermonFontScale(sermonState.fontScale);
- const maxScale=maxSermonFontScale(sermonState.template);
+function updateSermonFontControls(template=getCurrentSermonPresentationTemplate()){
+ const scale=cleanSermonFontScale(sermonState.fontScale,template);
+ const maxScale=maxSermonFontScale(template);
  $('sermonFontScaleLabel').value=`${Math.round(scale*100)} %`;
  $('sermonFontDown').disabled=scale<=.8;
  $('sermonFontUp').disabled=scale>=maxScale;
@@ -1906,12 +2098,12 @@ function updateSermonFontControls(){
  $('sermonOutputFontDown').disabled=scale<=.8;
  $('sermonOutputFontUp').disabled=scale>=maxScale;
 }
-function updateSermonScriptureMargins(slide){
+function updateSermonScriptureMargins(slide,template=getSermonSlideTemplate(slide)){
  const outputAbove=$('sermonOutputScriptureAbove'),outputBelow=$('sermonOutputScriptureBelow'),stageAbove=$('sermonStageScriptureAbove'),stageBelow=$('sermonStageScriptureBelow');
  const status=$('sermonContextStatus'),requestId=++sermonContextRequestId;
  [outputAbove,outputBelow,stageAbove,stageBelow].forEach(element=>{element.querySelector('.sermon-scripture-margin-text').textContent='';element.disabled=true;element.removeAttribute('aria-busy');});
- if(sermonState.template!=='scripture'||slide?.type!=='verse'){
-  if(!isSermonOutput)status.textContent=sermonState.template==='foi'?'Avec « Foi sereine », la référence biblique apparaît en bas à droite comme une signature.':'Avec « Bible — parchemin surligné », le verset précédent et le suivant apparaissent floutés dans les marges.';
+ if(template!=='scripture'||slide?.type!=='verse'){
+  if(!isSermonOutput)status.textContent=template==='foi'?'Avec « Foi sereine », la référence biblique apparaît en bas à droite comme une signature.':'Avec « Bible — parchemin surligné », le verset précédent et le suivant apparaissent floutés dans les marges.';
   return;
  }
  if(!isSermonOutput)status.textContent='Chargement du verset précédent et du suivant depuis la Bible en ligne…';
@@ -1927,7 +2119,7 @@ function updateSermonScriptureMargins(slide){
 }
 async function promoteSermonContext(side){
  const index=sermonState.currentIndex,slide=sermonState.slides[index];
- if(sermonState.template!=='scripture'||slide?.type!=='verse')return;
+ if(getSermonSlideTemplate(slide)!=='scripture'||slide?.type!=='verse')return;
  const button=$(isSermonOutput?`sermonOutputScripture${side==='above'?'Above':'Below'}`:`sermonStageScripture${side==='above'?'Above':'Below'}`);
  if(button.disabled)return;
  const wasEnabled=!button.disabled,sermonId=sermonState.id,slideId=slide.id,reference=slide.reference,translationId=sermonState.contextTranslation;
@@ -1952,9 +2144,9 @@ async function promoteSermonContext(side){
   }
  }
 }
-function renderSermonBody(element,text,highlight,accentWords=[],posterLead=''){
+function renderSermonBody(element,text,highlight,accentWords=[],posterLead='',template=getCurrentSermonPresentationTemplate()){
  if(!highlight){
-  const split=sermonState.template==='foi'&&posterLead?splitSermonPosterLead(text,posterLead):null,displayText=split?.body||text,ranges=sermonState.template==='foi'?findSermonAccentRanges(displayText,accentWords):[];
+  const split=template==='foi'&&posterLead?splitSermonPosterLead(text,posterLead):null,displayText=split?.body||text,ranges=template==='foi'?findSermonAccentRanges(displayText,accentWords):[];
   if(!split&&!ranges.length){element.textContent=text;return;}
   const fragment=document.createDocumentFragment();let cursor=0;
   if(split){const lead=document.createElement('span');lead.className='sermon-foi-lead';lead.textContent=split.lead;fragment.append(lead);}
@@ -2004,10 +2196,10 @@ function renderSermonBody(element,text,highlight,accentWords=[],posterLead=''){
  measure.remove();
  element.replaceChildren(fragment);
 }
-function renderSermonReference(element,slide,symbol){
+function renderSermonReference(element,slide,symbol,template=getSermonSlideTemplate(slide)){
  const reference=slide?.reference||'';
  element.textContent=reference;
- if(reference&&sermonState.template==='foi'&&slide?.type==='verse'){
+ if(reference&&template==='foi'&&slide?.type==='verse'){
   const marker=document.createElement('span');
   marker.className='sermon-foi-reference-symbol';
   marker.setAttribute('aria-hidden','true');
@@ -2018,20 +2210,23 @@ function renderSermonReference(element,slide,symbol){
 }
 function renderSermonPresentation(){
  applySermonTheme(sermonState.theme);
- sermonState.template=applySermonTemplate(sermonState.template);
+ sermonState.template=cleanSermonTemplate(sermonState.template);
+ const activeSlide=sermonState.slides[sermonState.currentIndex]||null,index=sermonState.currentIndex,total=sermonState.slides.length,publicIndex=getLastPublicSermonSlideIndex(),slide=publicIndex>=0?sermonState.slides[publicIndex]:null,counts=getSermonSlideCounts(),publicTotal=counts.publicTotal,presentationTemplate=getSermonSlideTemplate(slide);
+ applySermonTemplate(presentationTemplate,{syncSelect:false});
  $('sermonTemplate').value=sermonState.template;
+ sermonState.verseTemplates=cleanSermonVerseTemplates(sermonState.verseTemplates,sermonState.verseTemplate);
+ renderSermonVerseTemplateChoices();
  sermonState.titleKind=cleanSermonTitleKind(sermonState.titleKind);
  $('sermonTitleKind').value=sermonState.titleKind;
  updateSermonAiPrompt();
- sermonState.fontScale=cleanSermonFontScale(sermonState.fontScale);
+ sermonState.fontScale=cleanSermonFontScale(sermonState.fontScale,'tdg-frame');
  sermonState.highlightColor=cleanSermonHighlightColor(sermonState.highlightColor);
  document.documentElement.style.setProperty('--sermon-scripture-highlight',SERMON_HIGHLIGHT_COLORS[sermonState.highlightColor]);
  $('sermonHighlightColor').value=sermonState.highlightColor;
- $('sermonHighlightField').hidden=sermonState.template!=='scripture';
+ $('sermonHighlightField').hidden=presentationTemplate!=='scripture';
  sermonState.contextTranslation=cleanSermonTranslation(sermonState.contextTranslation);
  $('onlineVerseTranslation').value=sermonState.contextTranslation;
- updateSermonFontControls();
- const activeSlide=sermonState.slides[sermonState.currentIndex]||null,index=sermonState.currentIndex,total=sermonState.slides.length,publicIndex=getLastPublicSermonSlideIndex(),slide=publicIndex>=0?sermonState.slides[publicIndex]:null,publicTotal=sermonState.slides.filter(item=>item.visibility!=='private').length;
+ updateSermonFontControls(presentationTemplate);
  const foiSymbol=slide?.type==='verse'?cleanSermonFoiSymbol(slide.symbol)||SERMON_FOI_DEFAULT_SYMBOL:SERMON_FOI_DEFAULT_SYMBOL;
  document.body.style.setProperty('--sermon-foi-symbol',JSON.stringify(foiSymbol));
  const waitingForPublicSlide=!slide&&total>0;
@@ -2058,21 +2253,22 @@ function renderSermonPresentation(){
  $('sermonOutputTheme').hidden=!showThemeOnSlide;
  $('sermonOutputHeading').textContent=headingText;
  $('sermonOutputHeading').hidden=!(hasSlideHeading||outputHasNeutralTitle);
- renderSermonReference($('sermonOutputReference'),slide,foiSymbol);
+ renderSermonReference($('sermonOutputReference'),slide,foiSymbol,presentationTemplate);
  prepareSermonBodyFontScale($('sermonOutputBody'));
- renderSermonBody($('sermonOutputBody'),bodyText,sermonState.template==='scripture',slide?.type==='verse'?slide.accentWords||[]:[],slide?.type==='verse'?slide.posterLead||'':'');
+ renderSermonBody($('sermonOutputBody'),bodyText,presentationTemplate==='scripture',slide?.type==='verse'?slide.accentWords||[]:[],slide?.type==='verse'?slide.posterLead||'':'',presentationTemplate);
  $('sermonOutputBody').scrollTop=0;
- $('sermonOutputCount').textContent=publicTotal?`${publicIndex>=0?sermonState.slides.slice(0,publicIndex+1).filter(item=>item.visibility!=='private').length:0} / ${publicTotal}`:'0 / 0';
+ const publicCountText=`Public ${counts.publicPosition}/${publicTotal} · Total ${total}`,publicCountDescription=`Diapositive publique ${counts.publicPosition} sur ${publicTotal} ; ${total} diapositives au total.`;
+ $('sermonOutputCount').textContent=publicCountText;$('sermonOutputCount').title=publicCountDescription;$('sermonOutputCount').setAttribute('aria-label',publicCountDescription);
  $('sermonStageKind').textContent=slideKindText;
  $('sermonStageTheme').textContent=sermonState.title;
  $('sermonStageTheme').hidden=!showThemeOnSlide;
  $('sermonStageHeading').textContent=headingText;
  $('sermonStageHeading').hidden=!(hasSlideHeading||outputHasNeutralTitle);
- renderSermonReference($('sermonStageReference'),slide,foiSymbol);
+ renderSermonReference($('sermonStageReference'),slide,foiSymbol,presentationTemplate);
  prepareSermonBodyFontScale($('sermonStageBody'));
- renderSermonBody($('sermonStageBody'),stageBodyText,sermonState.template==='scripture',slide?.type==='verse'?slide.accentWords||[]:[],slide?.type==='verse'?slide.posterLead||'':'');
- updateSermonScriptureMargins(slide);
- $('sermonStageCount').textContent=total?`${index+1} / ${total}`:'0 / 0';
+ renderSermonBody($('sermonStageBody'),stageBodyText,presentationTemplate==='scripture',slide?.type==='verse'?slide.accentWords||[]:[],slide?.type==='verse'?slide.posterLead||'':'',presentationTemplate);
+ updateSermonScriptureMargins(slide,presentationTemplate);
+ $('sermonStageCount').textContent=publicCountText;$('sermonStageCount').title=publicCountDescription;$('sermonStageCount').setAttribute('aria-label',publicCountDescription);
  $('sermonOutputHelp').hidden=!isSermonOutput;
  document.body.dataset.sermonSlideHeading=String(hasSlideHeading);
  document.body.dataset.sermonSlideType=slide?.type||'';
@@ -2082,7 +2278,7 @@ function renderSermonPresentation(){
  requestAnimationFrame(fitSermonStagePreview);
  requestAnimationFrame(fitSermonOutput);
  const fontLoads=[$('sermonOutputHeading'),$('sermonOutputBody'),$('sermonStageHeading'),$('sermonStageBody')].map(element=>document.fonts.load(getComputedStyle(element).font,element.textContent||' '));
- if(sermonState.template==='foi')fontLoads.push(document.fonts.load('italic 500 24px "Cormorant Garamond"'),document.fonts.load('400 24px "Alex Brush"'));
+ if(presentationTemplate==='foi')fontLoads.push(document.fonts.load('italic 500 24px "Cormorant Garamond"'),document.fonts.load('400 24px "Alex Brush"'));
  Promise.all(fontLoads).then(()=>requestAnimationFrame(()=>{fitSermonStagePreview();fitSermonOutput();if($('sermonTeleprompterDialog').open){fitSermonTeleprompterPrivateScreen();renderTeleprompterPublicPreview();}}));
  acknowledgeSermonCaptureSlide();
  if($('sermonTeleprompterDialog').open)renderSermonTeleprompter();
@@ -2106,14 +2302,15 @@ function renderSermonQueuedPreview(){
  status.textContent=slide.reference||slide.heading||slide.body.slice(0,60)||sermonSlideLabel(slide);
  const headingText=slide.heading||(slide.type==='section'?slide.body:'')||' ';
  const hasSlideHeading=Boolean(String(slide.heading||'').trim()||(slide.type==='section'&&String(slide.body||'').trim()));
+ const template=getSermonSlideTemplate(slide);
  const title=preview.querySelector('[data-queued-preview="title"]'),kind=preview.querySelector('[data-queued-preview="kind"]'),heading=preview.querySelector('[data-queued-preview="heading"]'),reference=preview.querySelector('[data-queued-preview="reference"]'),body=preview.querySelector('[data-queued-preview="body"]');
  title.textContent=sermonState.title.trim();title.hidden=!title.textContent||title.textContent===headingText.trim();
  kind.textContent=sermonSlideLabel(slide);heading.textContent=headingText;heading.hidden=!hasSlideHeading;
  reference.textContent=slide.reference||'';reference.hidden=!slide.reference;
- prepareSermonBodyFontScale(body);renderSermonBody(body,resolveSermonSlideBody(slide),sermonState.template==='scripture',slide.type==='verse'?slide.accentWords||[]:[],slide.type==='verse'?slide.posterLead||'':'');
+ prepareSermonBodyFontScale(body,template);renderSermonBody(body,resolveSermonSlideBody(slide),template==='scripture',slide.type==='verse'?slide.accentWords||[]:[],slide.type==='verse'?slide.posterLead||'':'',template);
  preview.querySelector('[data-queued-preview="count"]').textContent=`${index+1} / ${sermonState.slides.length}`;
  requestAnimationFrame(fitSermonQueuedPreview);
- if(sermonState.template==='scripture'&&slide.type==='verse'){
+ if(template==='scripture'&&slide.type==='verse'){
   void loadSermonBibleContext(slide.reference,sermonState.contextTranslation).then(context=>{
    if(requestId!==queuedSermonContextRequestId||sermonState.queuedSlideId!==slide.id)return;
    above.textContent=context.above;below.textContent=context.below;
@@ -2124,10 +2321,10 @@ function renderSermonQueuedPreview(){
 }
 function fitSermonQueuedPreview(){
  if(isSermonOutput)return;
- const preview=$('sermonQueuedStagePreview'),frame=preview.querySelector('.sermon-stage-frame'),body=preview.querySelector('[data-queued-preview="body"]'),heading=preview.querySelector('[data-queued-preview="heading"]');
+ const preview=$('sermonQueuedStagePreview'),slide=sermonState.slides[getQueuedSermonSlideIndex()],template=getSermonSlideTemplate(slide),frame=preview.querySelector('.sermon-stage-frame'),body=preview.querySelector('[data-queued-preview="body"]'),heading=preview.querySelector('[data-queued-preview="heading"]');
  if(preview.classList.contains('hidden')||!frame||!body||!heading||frame.clientHeight<=0)return;
  body.style.fontSize='';heading.style.fontSize='';
- const baseBodySize=parseFloat(getComputedStyle(body).fontSize),scale=cleanSermonFontScale(sermonState.fontScale);
+ const baseBodySize=parseFloat(getComputedStyle(body).fontSize),scale=cleanSermonFontScale(sermonState.fontScale,template);
  let bodySize=baseBodySize*scale,headingSize=parseFloat(getComputedStyle(heading).fontSize),attempts=0;
  body.style.fontSize=`${bodySize}px`;
  while((body.scrollHeight>body.clientHeight+1||frame.scrollHeight>frame.clientHeight+1)&&attempts++<60){
@@ -2136,7 +2333,7 @@ function fitSermonQueuedPreview(){
   else if(headingSize>10){headingSize=Math.max(10,headingSize-1);heading.style.fontSize=`${headingSize}px`;}
   else break;
  }
- syncSermonScriptureMarginFontSize(body,preview.querySelector('[data-queued-context="above"]'),preview.querySelector('[data-queued-context="below"]'));
+ syncSermonScriptureMarginFontSize(body,preview.querySelector('[data-queued-context="above"]'),preview.querySelector('[data-queued-context="below"]'),template);
 }
 function renderSermonOutline(){
  const list=$('sermonOutline'),outputList=$('sermonOutputOutlineList');if(list)list.replaceChildren();if(outputList)outputList.replaceChildren();
@@ -2193,14 +2390,35 @@ function clearQueuedSermonSlide(){
  if(!sermonState.queuedSlideId)return;
  sermonState.queuedSlideId='';renderSermonPresentation();scheduleSermonSave();
 }
+function populateSermonSlideTemplateOptions(){
+ const select=$('sermonSlideTemplate'),inherit=document.createElement('option');
+ inherit.value='';inherit.textContent='Modèle par défaut';select.replaceChildren(inherit);
+ for(const option of $('sermonTemplate').options)select.add(option.cloneNode(true));
+ const choices=$('sermonVerseTemplateChoices');
+ choices.replaceChildren(...[...$('sermonTemplate').options].map(option=>{
+  const label=document.createElement('label'),input=document.createElement('input'),text=document.createElement('span');
+  label.className='sermon-verse-template-choice';input.type='checkbox';input.value=option.value;input.dataset.template=option.value;text.textContent=option.textContent;
+  label.append(input,text);return label;
+ }));
+}
+function renderSermonVerseTemplateChoices(){
+ const selected=new Set(cleanSermonVerseTemplates(sermonState.verseTemplates,sermonState.verseTemplate));
+ document.querySelectorAll('#sermonVerseTemplateChoices input[data-template]').forEach(input=>{input.checked=selected.has(input.dataset.template);});
+}
+function updateSermonSlideTemplateField(){
+ const isPublic=$('sermonSlideVisibility').value==='public';
+ $('sermonVerseTemplateField').hidden=!isPublic||$('sermonSlideType').value!=='verse';
+ $('sermonSlideTemplateField').hidden=!isPublic;
+ if(!isPublic)$('sermonSlideTemplate').value='';
+}
 function editSermonSlide(id){
  const slide=sermonState.slides.find(item=>item.id===id);if(!slide)return;
- editingSermonSlideId=id;$('sermonSlideType').value=slide.type;$('sermonSlideVisibility').value=slide.visibility||'public';$('sermonSlideHeading').value=slide.heading;$('sermonSlideReference').value=slide.reference;$('sermonSlideBody').value=slide.body;$('sermonSlideSpeakerNotes').value=slide.speakerNotes||'';
+ editingSermonSlideId=id;$('sermonSlideType').value=slide.type;$('sermonSlideVisibility').value=slide.visibility||'public';$('sermonSlideTemplate').value=slide.template||'';updateSermonSlideTemplateField();$('sermonSlideHeading').value=slide.heading;$('sermonSlideReference').value=slide.reference;$('sermonSlideBody').value=slide.body;$('sermonSlideSpeakerNotes').value=slide.speakerNotes||'';
  $('sermonReferenceField').hidden=slide.type!=='verse';$('addSermonSlide').textContent='Enregistrer la modification';$('cancelSermonEdit').hidden=false;
  document.querySelector('.sermon-compose').scrollIntoView({behavior:'smooth',block:'center'});
 }
 function cancelSermonSlideEdit(){
- editingSermonSlideId=null;$('sermonSlideVisibility').value='public';$('sermonSlideHeading').value='';$('sermonSlideReference').value='';$('sermonSlideBody').value='';$('sermonSlideSpeakerNotes').value='';$('addSermonSlide').textContent='＋ Ajouter un sujet / une diapositive';$('cancelSermonEdit').hidden=true;
+ editingSermonSlideId=null;$('sermonSlideVisibility').value='public';$('sermonSlideTemplate').value='';updateSermonSlideTemplateField();$('sermonSlideHeading').value='';$('sermonSlideReference').value='';$('sermonSlideBody').value='';$('sermonSlideSpeakerNotes').value='';$('addSermonSlide').textContent='＋ Ajouter un sujet / une diapositive';$('cancelSermonEdit').hidden=true;
 }
 function selectSermonSlide(index,{persist=true}={}){
  if(!Number.isInteger(index)||index<0||index>=sermonState.slides.length)return;
@@ -2230,7 +2448,7 @@ function advanceSermonSlide(){
  }else selectSermonSlide(index);
 }
 function adjustSermonFontScale(delta){
- const current=cleanSermonFontScale(sermonState.fontScale,sermonState.template),next=cleanSermonFontScale(Math.round((current+delta)*10)/10,sermonState.template);
+ const template=getCurrentSermonPresentationTemplate(),current=cleanSermonFontScale(sermonState.fontScale,template),next=cleanSermonFontScale(Math.round((current+delta)*10)/10,template);
  if(next===current)return;
  sermonState.fontScale=next;renderSermonPresentation();
  if(isSermonOutput){
@@ -2285,7 +2503,8 @@ function removeSermonSlide(index){
  renderSermonPresentation();scheduleSermonSave();
 }
 function publishSermonState(){
- const message={type:'update',state:{...cleanSermonPresentationState(sermonState),currentIndex:sermonState.currentIndex}};
+ const publicState=cleanSermonPublicPresentationState(sermonState);
+ const message={type:'update',state:{...publicState,currentIndex:sermonState.currentIndex}};
  sermonChannel?.postMessage(message);
  try{localStorage.setItem('studio-whatsapp-sermon-live',JSON.stringify(message));}
  catch(error){if(!isSermonOutput)$('sermonStatus').textContent=`Présentation enregistrée, mais la synchronisation de secours a échoué : ${error.message}`;}
@@ -2303,7 +2522,7 @@ async function persistSermonState(){
    if(segment.moveSourceSlideId&&!liveSlideIds.has(segment.moveSourceSlideId))return{...segment,moveSourceSlideId:null};
    return segment;
   }):[];
-  const record={id:sermonState.id,title:sermonState.title||'Prédication sans titre',titleKind:cleanSermonTitleKind(sermonState.titleKind),slides,currentIndex,queuedSlideId:cleanQueuedSermonSlideId(sermonState.queuedSlideId,slides,currentIndex),theme:cleanSermonTheme(sermonState.theme),template:cleanSermonTemplate(sermonState.template),fontScale:cleanSermonFontScale(sermonState.fontScale),highlightColor:cleanSermonHighlightColor(sermonState.highlightColor),audioSpeed:cleanSermonAudioSpeed(sermonState.audioSpeed),instrumentalSegments:cleanSermonInstrumentalSegments(sermonState.instrumentalSegments),contextTranslation:cleanSermonTranslation(sermonState.contextTranslation),audioSegments,createdAt:sermonRecordCreatedAt(existing)||now,updatedAt:now};
+  const record={id:sermonState.id,title:sermonState.title||'Prédication sans titre',titleKind:cleanSermonTitleKind(sermonState.titleKind),slides,currentIndex,queuedSlideId:cleanQueuedSermonSlideId(sermonState.queuedSlideId,slides,currentIndex),theme:cleanSermonTheme(sermonState.theme),template:cleanSermonTemplate(sermonState.template),verseTemplates:cleanSermonVerseTemplates(sermonState.verseTemplates,sermonState.verseTemplate),fontScale:cleanSermonFontScale(sermonState.fontScale,'tdg-frame'),highlightColor:cleanSermonHighlightColor(sermonState.highlightColor),audioSpeed:cleanSermonAudioSpeed(sermonState.audioSpeed),instrumentalSegments:cleanSermonInstrumentalSegments(sermonState.instrumentalSegments),contextTranslation:cleanSermonTranslation(sermonState.contextTranslation),audioSegments,createdAt:sermonRecordCreatedAt(existing)||now,updatedAt:now};
   await sermonStore('readwrite',items=>{items.put(record);items.put({id:'__active__',sermonId:record.id,currentIndex:record.currentIndex,updatedAt:record.updatedAt});});
   sermonState={...record,slides:record.slides};
   await renderSavedSermons();
@@ -2367,7 +2586,7 @@ function renderSermonTemplateRail(){
  const rail=$('sermonTemplateRail');
  if(!rail)return;
  rail.replaceChildren();
- const title=document.createElement('span');title.className='sermon-template-rail-title';title.textContent='Modèles';rail.append(title);
+ const title=document.createElement('span');title.className='sermon-template-rail-title';title.textContent='Modèle général';rail.append(title);
  for(const option of $('sermonTemplate').options){
   const template=cleanSermonTemplate(option.value),palette=SERMON_TEMPLATE_PALETTES[template]||DEFAULT_SERMON_THEME,button=document.createElement('button');
   button.type='button';button.className='sermon-template-button';button.dataset.template=template;button.setAttribute('aria-pressed',String(template===sermonState.template));button.setAttribute('aria-label',`Utiliser le modèle ${option.textContent}`);
@@ -2391,7 +2610,7 @@ function fitSermonTeleprompterPrivateScreen(){
  const screen=$('sermonTeleprompterPrivateScreen'),body=$('sermonTeleprompterBody');
  if(!screen||!body||screen.clientHeight<=0)return;
  const heading=$('sermonTeleprompterHeading'),reference=$('sermonTeleprompterReference'),note=$('sermonTeleprompterPrivateNote');
- const parts=[body,note,heading,reference],sizes=new Map();
+ const counts=$('sermonTeleprompterCounts'),parts=[body,note,heading,reference,counts],sizes=new Map();
  parts.forEach(element=>{element.style.fontSize='';sizes.set(element,parseFloat(getComputedStyle(element).fontSize)||12);});
  const screenOverflows=()=>screen.scrollHeight>screen.clientHeight+1;
  const partOverflows=element=>!element.hidden&&element.scrollHeight>element.clientHeight+1;
@@ -2416,6 +2635,7 @@ function renderSermonTeleprompter({preserveStatus=false}={}){
  renderTeleprompterPublicPreview();
  renderSermonTemplateRail();
  const renderId=++sermonTeleprompterRenderId,slide=sermonState.slides[sermonState.currentIndex];$('sermonAudioPlayer').hidden=true;$('sermonSlideMixPreviewAudio').pause();$('sermonSlideMixPreviewAudio').removeAttribute('src');$('sermonSlideMixPreviewAudio').load();$('sermonSlideMixPreviewAudio').hidden=true;if(sermonSlideMixPreviewUrl)URL.revokeObjectURL(sermonSlideMixPreviewUrl);sermonSlideMixPreviewUrl='';$('sermonAudioWaveformEditor').hidden=true;$('previewSermonSlideMix').disabled=true;sermonAudioWaveform=null;sermonAudioWaveformPointer=null;$('undoSermonAudioEdit').hidden=true;$('removeSermonAudioSelection').disabled=true;$('moveSermonAudioSelection').disabled=true;
+ $('sermonTeleprompterCounts').textContent=formatSermonSlideCountSummary(getSermonSlideCounts());
  if(!slide){
   $('sermonTeleprompterHeading').textContent='Aucune diapositive';$('sermonTeleprompterKind').textContent='ÉCRAN PRIVÉ · VOUS SEUL';$('sermonTeleprompterReference').textContent='';$('sermonTeleprompterBody').textContent='Ajoute des diapositives à ta prédication avant de lancer le téléprompteur.';$('sermonTeleprompterPrivateNote').hidden=true;$('sermonTeleprompterPage').textContent='0 / 0';$('sermonAudioPlayer').hidden=true;$('sermonTeleprompterAudio').hidden=true;$('sermonTeleprompterAudioDuration').hidden=true;$('pauseSermonAudio').hidden=true;$('recordSermonAudio').disabled=true;$('sermonVideoFormat').disabled=true;$('exportSermonVideo').disabled=true;$('removeSermonTeleprompterSlide').disabled=true;$('removeSermonTeleprompterPublicSlide').disabled=true;$('closeSermonTeleprompter').disabled=sermonVideoExporting;return;
  }
@@ -3770,7 +3990,7 @@ async function moveSermonToTrash(id){
   });
   if(!moved)return;
   if(id===sermonState.id){
-   sermonState={id:newSermonId(),title:'',slides:[],currentIndex:0,queuedSlideId:'',theme:{...DEFAULT_SERMON_THEME},template:'classic',fontScale:1,highlightColor:'orange',audioSpeed:1,instrumentalSegments:[],contextTranslation:cleanSermonTranslation($('onlineVerseTranslation').value)};
+   sermonState={id:newSermonId(),title:'',slides:[],currentIndex:0,queuedSlideId:'',theme:{...DEFAULT_SERMON_THEME},template:'classic',verseTemplates:[],fontScale:1,highlightColor:'orange',audioSpeed:1,instrumentalSegments:[],contextTranslation:cleanSermonTranslation($('onlineVerseTranslation').value)};
    $('sermonTitle').value='';updateSermonAiPrompt();renderSermonPresentation();publishSermonState();
   }
   await renderSavedSermons();$('sermonStatus').textContent=`« ${record.title||'Prédication sans titre'} » est dans la corbeille.`;
@@ -3809,7 +4029,7 @@ async function deleteTrashedSermon(id){
    return request;
   });
   if(id===sermonState.id){
-   sermonState={id:newSermonId(),title:'',slides:[],currentIndex:0,queuedSlideId:'',theme:{...DEFAULT_SERMON_THEME},template:'classic',fontScale:1,highlightColor:'orange',audioSpeed:1,instrumentalSegments:[],contextTranslation:cleanSermonTranslation($('onlineVerseTranslation').value)};
+   sermonState={id:newSermonId(),title:'',slides:[],currentIndex:0,queuedSlideId:'',theme:{...DEFAULT_SERMON_THEME},template:'classic',verseTemplates:[],fontScale:1,highlightColor:'orange',audioSpeed:1,instrumentalSegments:[],contextTranslation:cleanSermonTranslation($('onlineVerseTranslation').value)};
    $('sermonTitle').value='';updateSermonAiPrompt();renderSermonPresentation();publishSermonState();
   }
   await renderSavedSermons();$('sermonStatus').textContent=`« ${record.title||'Prédication sans titre'} » a été supprimée définitivement.`;
@@ -3823,7 +4043,7 @@ async function loadSermonById(id){
   if(sermonState.title.trim()&&!await persistSermonState())throw Error('La prédication en cours n’a pas pu être sauvegardée ; elle n’a pas été remplacée.');
   const record=await sermonStore('readonly',items=>items.get(id));if(!record)return;if(Number(record.trashedAt)>0)throw Error('Cette prédication est dans la corbeille. Restaure-la avant de l’ouvrir.');
   const slides=Array.isArray(record.slides)?record.slides.map(cleanSermonSlide).filter(Boolean):[],currentIndex=Math.max(0,Math.min(Number(record.currentIndex)||0,(slides.length||1)-1)),template=cleanSermonTemplate(record.template);
-  sermonState={id:record.id,title:record.title||'',titleKind:cleanSermonTitleKind(record.titleKind),slides,currentIndex,queuedSlideId:cleanQueuedSermonSlideId(record.queuedSlideId,slides,currentIndex),theme:cleanSermonTheme(record.theme),template,fontScale:cleanSermonFontScale(record.fontScale,template),highlightColor:cleanSermonHighlightColor(record.highlightColor),audioSpeed:cleanSermonAudioSpeed(record.audioSpeed),instrumentalSegments:cleanSermonInstrumentalSegments(record.instrumentalSegments),contextTranslation:cleanSermonTranslation(record.contextTranslation)};
+  sermonState={id:record.id,title:record.title||'',titleKind:cleanSermonTitleKind(record.titleKind),slides,currentIndex,queuedSlideId:cleanQueuedSermonSlideId(record.queuedSlideId,slides,currentIndex),theme:cleanSermonTheme(record.theme),template,verseTemplates:cleanSermonVerseTemplates(record.verseTemplates,record.verseTemplate),fontScale:cleanSermonFontScale(record.fontScale,'tdg-frame'),highlightColor:cleanSermonHighlightColor(record.highlightColor),audioSpeed:cleanSermonAudioSpeed(record.audioSpeed),instrumentalSegments:cleanSermonInstrumentalSegments(record.instrumentalSegments),contextTranslation:cleanSermonTranslation(record.contextTranslation)};
   $('sermonTitle').value=sermonState.title;updateSermonAiPrompt();renderSermonPresentation();await persistSermonState();
  }catch(error){$('sermonStatus').textContent=`Impossible d’ouvrir cette prédication : ${error.message}`;}
 }
@@ -3855,7 +4075,7 @@ function addSermonSlide(slide){
 }
 function setupSermonChannel(){
  if('BroadcastChannel'in window){sermonChannel=new BroadcastChannel('studio-whatsapp-presentation');sermonChannel.onmessage=event=>{
-  const message=event.data;if(message?.type==='update'&&isSermonOutput&&message.state){sermonState=cleanSermonPresentationState(message.state);renderSermonPresentation();}
+  const message=event.data;if(message?.type==='update'&&isSermonOutput&&message.state){sermonState=cleanSermonPublicPresentationState(message.state);renderSermonPresentation();}
   else if(message?.type==='capture-ready-check'&&isSermonOutput&&message.sermonId===sermonState.id)sendSermonPresentationSync({type:'presentation-ready',sermonId:sermonState.id});
   else if(message?.type==='presentation-ready'&&!isSermonOutput)sermonVideoReadyResolver?.(message);
   else if(message?.type==='capture-slide-ready'&&!isSermonOutput)sermonVideoReadyResolver?.(message);
@@ -3868,7 +4088,7 @@ function setupSermonChannel(){
    }
   }
   else if(message?.type==='context-navigation-error'&&!isSermonOutput&&message.sermonId===sermonState.id&&typeof message.message==='string')$('sermonContextStatus').textContent=`Impossible d’afficher le verset voisin : ${message.message}`;
-  else if(message?.type==='font-scale'&&!isSermonOutput&&message.sermonId===sermonState.id){sermonState.fontScale=cleanSermonFontScale(message.fontScale);renderSermonPresentation();scheduleSermonSave();}
+  else if(message?.type==='font-scale'&&!isSermonOutput&&message.sermonId===sermonState.id){sermonState.fontScale=cleanSermonFontScale(message.fontScale,'tdg-frame');renderSermonPresentation();scheduleSermonSave();}
   else if(message?.type==='navigate'&&!isSermonOutput){const next=Math.max(0,Math.min(Number(message.index)||0,sermonState.slides.length-1));if(next!==sermonState.currentIndex)selectSermonSlide(next);}
  };}
  window.addEventListener('storage',event=>{
@@ -3881,25 +4101,26 @@ function setupSermonChannel(){
    }catch(error){console.warn('Synchronisation de la capture vidéo invalide.',error);}
    return;
   }
-  if(event.key==='studio-whatsapp-sermon-font-scale'&&event.newValue&&!isSermonOutput){try{const message=JSON.parse(event.newValue);if(message.type==='font-scale'&&message.sermonId===sermonState.id){sermonState.fontScale=cleanSermonFontScale(message.fontScale);renderSermonPresentation();scheduleSermonSave();}}catch(error){console.warn('Mise à jour de la taille du texte invalide.',error);}return;}
+  if(event.key==='studio-whatsapp-sermon-font-scale'&&event.newValue&&!isSermonOutput){try{const message=JSON.parse(event.newValue);if(message.type==='font-scale'&&message.sermonId===sermonState.id){sermonState.fontScale=cleanSermonFontScale(message.fontScale,'tdg-frame');renderSermonPresentation();scheduleSermonSave();}}catch(error){console.warn('Mise à jour de la taille du texte invalide.',error);}return;}
   if(event.key!=='studio-whatsapp-sermon-live'||!event.newValue||!isSermonOutput)return;
-  try{const message=JSON.parse(event.newValue);if(message.type==='update'&&message.state){sermonState=cleanSermonPresentationState(message.state);renderSermonPresentation();}}catch(error){console.warn('Mise à jour de la présentation invalide.',error);}
+  try{const message=JSON.parse(event.newValue);if(message.type==='update'&&message.state){sermonState=cleanSermonPublicPresentationState(message.state);renderSermonPresentation();}}catch(error){console.warn('Mise à jour de la présentation invalide.',error);}
  });
 }
 async function initializeSermon(){
  try{
   setupSermonChannel();
   if(isSermonOutput){
-   try{const message=JSON.parse(localStorage.getItem('studio-whatsapp-sermon-live')||'null');if(message?.type==='update'&&message.state)sermonState=cleanSermonPresentationState(message.state);}
+   try{const message=JSON.parse(localStorage.getItem('studio-whatsapp-sermon-live')||'null');if(message?.type==='update'&&message.state)sermonState=cleanSermonPublicPresentationState(message.state);}
    catch(error){console.warn('État sécurisé de la présentation indisponible.',error);}
    renderSermonPresentation();sendSermonPresentationSync({type:'presentation-ready',sermonId:sermonState.id});return;
   }
   await openDatabase();
+  populateSermonSlideTemplateOptions();updateSermonSlideTemplateField();
   const records=await sermonStore('readonly',items=>items.getAll()),active=records.find(item=>item.id==='__active__'),current=records.find(item=>item.id===active?.sermonId);
   if(current&&Array.isArray(current.slides)&&!Number(current.trashedAt)){
    const slides=current.slides.map(cleanSermonSlide).filter(Boolean),currentIndex=Math.max(0,Math.min(Number(active.currentIndex??current.currentIndex)||0,Math.max(0,slides.length-1))),template=cleanSermonTemplate(current.template);
-   sermonState={id:current.id,title:current.title||'',titleKind:cleanSermonTitleKind(current.titleKind),slides,currentIndex,queuedSlideId:cleanQueuedSermonSlideId(current.queuedSlideId,slides,currentIndex),theme:cleanSermonTheme(current.theme),template,fontScale:cleanSermonFontScale(current.fontScale,template),highlightColor:cleanSermonHighlightColor(current.highlightColor),audioSpeed:cleanSermonAudioSpeed(current.audioSpeed),instrumentalSegments:cleanSermonInstrumentalSegments(current.instrumentalSegments),contextTranslation:cleanSermonTranslation(current.contextTranslation)};
-  }else sermonState={id:newSermonId(),title:'',titleKind:'Thème',slides:[],currentIndex:0,queuedSlideId:'',theme:{...DEFAULT_SERMON_THEME},template:'classic',fontScale:1,highlightColor:'orange',audioSpeed:1,instrumentalSegments:[],contextTranslation:'fra_lsg'};
+   sermonState={id:current.id,title:current.title||'',titleKind:cleanSermonTitleKind(current.titleKind),slides,currentIndex,queuedSlideId:cleanQueuedSermonSlideId(current.queuedSlideId,slides,currentIndex),theme:cleanSermonTheme(current.theme),template,verseTemplates:cleanSermonVerseTemplates(current.verseTemplates,current.verseTemplate),fontScale:cleanSermonFontScale(current.fontScale,'tdg-frame'),highlightColor:cleanSermonHighlightColor(current.highlightColor),audioSpeed:cleanSermonAudioSpeed(current.audioSpeed),instrumentalSegments:cleanSermonInstrumentalSegments(current.instrumentalSegments),contextTranslation:cleanSermonTranslation(current.contextTranslation)};
+  }else sermonState={id:newSermonId(),title:'',titleKind:'Thème',slides:[],currentIndex:0,queuedSlideId:'',theme:{...DEFAULT_SERMON_THEME},template:'classic',verseTemplates:[],fontScale:1,highlightColor:'orange',audioSpeed:1,instrumentalSegments:[],contextTranslation:'fra_lsg'};
   $('sermonTitle').value=sermonState.title;$('sermonTitleKind').value=sermonState.titleKind;updateSermonAiPrompt();renderSermonPresentation();await renderSavedSermons();
   if(!isSermonOutput)void hydrateSermonBibleSlide(sermonState.slides[sermonState.currentIndex]?.id);
   $('sermonTitle').addEventListener('input',()=>{
@@ -3912,6 +4133,11 @@ async function initializeSermon(){
   });
   $('sermonTemplate').addEventListener('change',()=>{
    sermonState.template=cleanSermonTemplate($('sermonTemplate').value);renderSermonPresentation();scheduleSermonSave();
+  });
+  $('sermonVerseTemplateChoices').addEventListener('change',event=>{
+   if(!event.target.matches('input[data-template]'))return;
+   sermonState.verseTemplates=cleanSermonVerseTemplates([...$('sermonVerseTemplateChoices').querySelectorAll('input[data-template]:checked')].map(input=>input.dataset.template));
+   renderSermonPresentation();scheduleSermonSave();publishSermonState();
   });
   $('sermonTemplateRail').addEventListener('click',event=>{
    const button=event.target.closest('button[data-template]');
@@ -3927,11 +4153,12 @@ async function initializeSermon(){
   });
   $('closeSermonOutputOutline').onclick=()=>toggleSermonOutputOutline(false);
   $('sermonOutputOutline').addEventListener('click',event=>{if(event.target===$('sermonOutputOutline'))toggleSermonOutputOutline(false);});
-  $('sermonSlideType').addEventListener('change',()=>{$('sermonReferenceField').hidden=$('sermonSlideType').value!=='verse';});
+  $('sermonSlideType').addEventListener('change',()=>{$('sermonReferenceField').hidden=$('sermonSlideType').value!=='verse';updateSermonSlideTemplateField();});
+  $('sermonSlideVisibility').addEventListener('change',updateSermonSlideTemplateField);
   $('sermonSlideType').dispatchEvent(new Event('change'));
   $('addSermonSlide').onclick=async()=>{
    const existingSlide=editingSermonSlideId?sermonState.slides.find(slide=>slide.id===editingSermonSlideId):null;
-   let draft=cleanSermonSlide({...existingSlide,type:$('sermonSlideType').value,visibility:$('sermonSlideVisibility').value,heading:$('sermonSlideHeading').value,reference:$('sermonSlideReference').value,body:$('sermonSlideBody').value,speakerNotes:$('sermonSlideSpeakerNotes').value});
+   let draft=cleanSermonSlide({...existingSlide,type:$('sermonSlideType').value,visibility:$('sermonSlideVisibility').value,template:$('sermonSlideVisibility').value==='public'?$('sermonSlideTemplate').value:'',heading:$('sermonSlideHeading').value,reference:$('sermonSlideReference').value,body:$('sermonSlideBody').value,speakerNotes:$('sermonSlideSpeakerNotes').value});
    if(!draft){$('sermonStatus').textContent='Ajoute un titre, une référence ou un texte avant de créer la diapositive.';return;}
    if(draft.type==='verse'&&!draft.body){
     if(!sermonState.title.trim()){$('sermonStatus').textContent='Indique d’abord le thème ou le titre obligatoire de la prédication.';$('sermonTitle').focus();return;}
@@ -3947,7 +4174,7 @@ async function initializeSermon(){
     if((draft.type==='title'||draft.type==='section')&&!draft.heading&&!draft.body){$('sermonStatus').textContent='Saisis le titre du sujet ou de la partie.';return;}
     draft.id=editingSermonSlideId;sermonState.slides[index]=draft;sermonState.currentIndex=index;cancelSermonSlideEdit();renderSermonPresentation();scheduleSermonSave();$('sermonStatus').textContent='Diapositive modifiée et sauvegardée.';
    }else if(addSermonSlide(draft)){
-    $('sermonSlideVisibility').value='public';$('sermonSlideHeading').value='';$('sermonSlideReference').value='';$('sermonSlideBody').value='';$('sermonSlideSpeakerNotes').value='';$('sermonSlideHeading').focus();
+    $('sermonSlideVisibility').value='public';$('sermonSlideTemplate').value='';updateSermonSlideTemplateField();$('sermonSlideHeading').value='';$('sermonSlideReference').value='';$('sermonSlideBody').value='';$('sermonSlideSpeakerNotes').value='';$('sermonSlideHeading').focus();
    }
   };
   $('cancelSermonEdit').onclick=cancelSermonSlideEdit;
@@ -3986,7 +4213,7 @@ async function initializeSermon(){
     if(missingVerses){status.className='json-status hint';imported={...imported,slides:await loadMissingSermonBibleVerses(imported.slides,reference=>{status.textContent=`Récupération de ${reference} dans la traduction sélectionnée…`;},sermonState.contextTranslation,(reference,fields)=>metadataWarnings.push({reference,fields}),reference=>localBibleFallbacks.push(reference))};}
     const unpairedPublicSlides=imported.slides.flatMap((slide,index)=>slide.visibility==='public'&&imported.slides[index+1]?.visibility!=='private'?[index+1]:[]);
     cancelSermonSlideEdit();
-    sermonState={id:newSermonId(),title:imported.title,titleKind:imported.titleKind,slides:imported.slides,currentIndex:0,queuedSlideId:'',theme:imported.theme,template:cleanSermonTemplate(sermonState.template),fontScale:cleanSermonFontScale(sermonState.fontScale),highlightColor:cleanSermonHighlightColor(sermonState.highlightColor),audioSpeed:1,instrumentalSegments:[],contextTranslation:cleanSermonTranslation(sermonState.contextTranslation)};
+    sermonState={id:newSermonId(),title:imported.title,titleKind:imported.titleKind,slides:imported.slides,currentIndex:0,queuedSlideId:'',theme:imported.theme,template:cleanSermonTemplate(sermonState.template),verseTemplates:cleanSermonVerseTemplates(sermonState.verseTemplates,sermonState.verseTemplate),fontScale:cleanSermonFontScale(sermonState.fontScale,'tdg-frame'),highlightColor:cleanSermonHighlightColor(sermonState.highlightColor),audioSpeed:1,instrumentalSegments:[],contextTranslation:cleanSermonTranslation(sermonState.contextTranslation)};
     $('sermonTitle').value=sermonState.title;$('sermonTitleKind').value=sermonState.titleKind;updateSermonAiPrompt();renderSermonPresentation();
     if(!await persistSermonState())throw Error('La prédication importée n’a pas pu être sauvegardée. Elle reste affichée, mais vérifie le stockage avant de fermer cette page.');
     const warningSummary=metadataWarnings.map(item=>`${item.reference} (${item.fields.join(' et ')})`).join(', ');
@@ -4078,7 +4305,7 @@ async function initializeSermon(){
   $('newSermon').onclick=async()=>{
    clearTimeout(sermonSaveTimer);sermonSaveTimer=null;
    if(sermonState.title.trim()&&!await persistSermonState())return;
-   cancelSermonSlideEdit();sermonState={id:newSermonId(),title:'',slides:[],currentIndex:0,queuedSlideId:'',theme:{...DEFAULT_SERMON_THEME},template:'classic',fontScale:1,highlightColor:'orange',audioSpeed:1,instrumentalSegments:[],contextTranslation:cleanSermonTranslation($('onlineVerseTranslation').value)};$('sermonTitle').value='';updateSermonAiPrompt();renderSermonPresentation();$('sermonTitle').focus();$('sermonStatus').textContent='Nouvelle prédication. Son thème ou titre est obligatoire avant la sauvegarde.';
+   cancelSermonSlideEdit();sermonState={id:newSermonId(),title:'',slides:[],currentIndex:0,queuedSlideId:'',theme:{...DEFAULT_SERMON_THEME},template:'classic',verseTemplates:[],fontScale:1,highlightColor:'orange',audioSpeed:1,instrumentalSegments:[],contextTranslation:cleanSermonTranslation($('onlineVerseTranslation').value)};$('sermonTitle').value='';updateSermonAiPrompt();renderSermonPresentation();$('sermonTitle').focus();$('sermonStatus').textContent='Nouvelle prédication. Son thème ou titre est obligatoire avant la sauvegarde.';
   };
   $('loadSermon').onclick=()=>void loadSermonById($('sermonSavedList').value);
   $('saveSermonNow').onclick=()=>void persistSermonState();
@@ -4176,6 +4403,16 @@ function validateBackupProject(project,index){
  const layers=project.state.textLayers;if(layers!==undefined&&(!Array.isArray(layers)||layers.length>4||layers.some(layer=>!layer||typeof layer.text!=='string')))throw Error(`Les blocs de texte de la création ${index+1} sont invalides (quatre blocs maximum).`);
  return project;
 }
+function isValidBase64(value){
+ if(typeof value!=='string'||!value||value.length%4!==0)return false;
+ const padding=value.endsWith('==')?2:value.endsWith('=')?1:0,end=value.length-padding;
+ for(let index=0;index<end;index++){
+  const code=value.charCodeAt(index);
+  if(!((code>=65&&code<=90)||(code>=97&&code<=122)||(code>=48&&code<=57)||code===43||code===47))return false;
+ }
+ for(let index=end;index<value.length;index++)if(value.charCodeAt(index)!==61)return false;
+ return true;
+}
 function validateBackupVerse(verse,index){
  if(!verse||typeof verse!=='object'||typeof verse.reference!=='string'||!verse.reference.trim()||typeof verse.text!=='string'||!verse.text.trim()||!Array.isArray(verse.tags)||verse.tags.some(tag=>typeof tag!=='string'))throw Error(`Le verset personnel ${index+1} de la sauvegarde est invalide.`);
  return{...verse,id:typeof verse.id==='string'&&verse.id?verse.id:`backup-${Date.now()}-${index}`,reference:verse.reference.trim(),text:verse.text.trim(),tags:verse.tags};
@@ -4192,7 +4429,7 @@ async function validateBackupSermon(sermon,index,version){
    if(!segment||typeof segment.slideId!=='string'||!liveSlideIds.has(segment.slideId)||seenSlideIds.has(segment.slideId)||typeof segment.mimeType!=='string'||!segment.mimeType.startsWith('audio/')||!Number.isFinite(Number(segment.durationMs))||Number(segment.durationMs)<=0||typeof segment.dataUrl!=='string')throw Error(`Une piste audio de la prédication ${index+1} est invalide.`);
    const comma=segment.dataUrl.indexOf(','),header=comma>5?segment.dataUrl.slice(5,comma):'',encoded=comma>0?segment.dataUrl.slice(comma+1):'';
    const dataMime=header.endsWith(';base64')?header.slice(0,-7):'';
-   if(!/^audio\/[a-z0-9.+-]+(?:;[a-z0-9.!#$&^_+-]+=[a-z0-9.!#$&^_+-]+)*$/iu.test(dataMime)||dataMime.toLowerCase()!==segment.mimeType.toLowerCase()||!encoded||!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/u.test(encoded))throw Error(`Le format audio de la prédication ${index+1} est invalide.`);
+   if(!/^audio\/[a-z0-9.+-]+(?:;[a-z0-9.!#$&^_+-]+=[a-z0-9.!#$&^_+-]+)*$/iu.test(dataMime)||dataMime.toLowerCase()!==segment.mimeType.toLowerCase()||!isValidBase64(encoded))throw Error(`Le format audio de la prédication ${index+1} est invalide.`);
    let binary;
    try{binary=atob(encoded);}catch{throw Error(`La piste audio de la prédication ${index+1} est corrompue.`);}
    if(!binary.length)throw Error(`La piste audio de la prédication ${index+1} est vide.`);
@@ -4204,7 +4441,7 @@ async function validateBackupSermon(sermon,index,version){
    if(!track||typeof track.id!=='string'||!track.id||typeof track.fileName!=='string'||typeof track.mimeType!=='string'||!track.mimeType.startsWith('audio/')||!Number.isFinite(Number(track.startMs))||Number(track.startMs)<0||!Number.isFinite(Number(track.endMs))||Number(track.endMs)<0||!Number.isFinite(Number(track.volume))||Number(track.volume)<0||Number(track.volume)>100||typeof track.dataUrl!=='string')throw Error(`Un instrumental de la prédication ${index+1} est invalide.`);
    if(track.sourceCuts!==undefined&&(!Array.isArray(track.sourceCuts)||track.sourceCuts.length>200||track.sourceCuts.some(range=>!range||!Number.isFinite(Number(range.startMs))||!Number.isFinite(Number(range.endMs))||Number(range.startMs)<0||Number(range.endMs)-Number(range.startMs)<100)))throw Error(`Les coupes de l’instrumental de la prédication ${index+1} sont invalides.`);
    const comma=track.dataUrl.indexOf(','),header=comma>5?track.dataUrl.slice(5,comma):'',encoded=comma>0?track.dataUrl.slice(comma+1):'',dataMime=header.endsWith(';base64')?header.slice(0,-7):'';
-   if(dataMime.toLowerCase()!==track.mimeType.toLowerCase()||!encoded||!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/u.test(encoded))throw Error(`Le format de l’instrumental de la prédication ${index+1} est invalide.`);
+   if(dataMime.toLowerCase()!==track.mimeType.toLowerCase()||!isValidBase64(encoded))throw Error(`Le format de l’instrumental de la prédication ${index+1} est invalide.`);
    let binary;try{binary=atob(encoded);}catch{throw Error(`L’instrumental de la prédication ${index+1} est corrompu.`);}
    if(!binary.length)throw Error(`L’instrumental de la prédication ${index+1} est vide.`);
    const bytes=new Uint8Array(binary.length);for(let position=0;position<binary.length;position++)bytes[position]=binary.charCodeAt(position);
@@ -4214,7 +4451,7 @@ async function validateBackupSermon(sermon,index,version){
  const currentIndex=Math.max(0,Math.min(Number(sermon.currentIndex)||0,Math.max(0,slides.length-1)));
  const template=cleanSermonTemplate(sermon.template);
  const trashedAt=Number(sermon.trashedAt);
- return{...sermon,title:sermon.title.slice(0,100),titleKind:cleanSermonTitleKind(sermon.titleKind),slides,audioSegments,instrumentalSegments,audioSpeed:cleanSermonAudioSpeed(sermon.audioSpeed),currentIndex,queuedSlideId:cleanQueuedSermonSlideId(sermon.queuedSlideId,slides,currentIndex),theme:cleanSermonTheme(sermon.theme),template,fontScale:cleanSermonFontScale(sermon.fontScale,template),highlightColor:cleanSermonHighlightColor(sermon.highlightColor),contextTranslation:cleanSermonTranslation(sermon.contextTranslation),createdAt:Number(sermon.createdAt)||Number(sermon.updatedAt)||Date.now(),updatedAt:Number(sermon.updatedAt)||Date.now(),trashedAt:Number.isFinite(trashedAt)&&trashedAt>0?trashedAt:0};
+ return{...sermon,title:sermon.title.slice(0,100),titleKind:cleanSermonTitleKind(sermon.titleKind),slides,audioSegments,instrumentalSegments,audioSpeed:cleanSermonAudioSpeed(sermon.audioSpeed),currentIndex,queuedSlideId:cleanQueuedSermonSlideId(sermon.queuedSlideId,slides,currentIndex),theme:cleanSermonTheme(sermon.theme),template,verseTemplates:cleanSermonVerseTemplates(sermon.verseTemplates,sermon.verseTemplate),fontScale:cleanSermonFontScale(sermon.fontScale,'tdg-frame'),highlightColor:cleanSermonHighlightColor(sermon.highlightColor),contextTranslation:cleanSermonTranslation(sermon.contextTranslation),createdAt:Number(sermon.createdAt)||Number(sermon.updatedAt)||Date.now(),updatedAt:Number(sermon.updatedAt)||Date.now(),trashedAt:Number.isFinite(trashedAt)&&trashedAt>0?trashedAt:0};
 }
 async function writeBackupProjects(projects,sermons,activeSermonId,activeIndex){
  await new Promise((resolve,reject)=>{
@@ -4259,7 +4496,7 @@ async function importLocalBackup(file){
   catch(error){if(previousRaw===null)localStorage.removeItem('studio-whatsapp-custom-verses');else localStorage.setItem('studio-whatsapp-custom-verses',previousRaw);throw error;}
   const restoredDraft=projects.find(project=>project.id==='__draft__');
   if(restoredDraft)restore(restoredDraft.state);
-  if(nextActiveId&&sermonById.has(nextActiveId)){const active=sermonById.get(nextActiveId),template=cleanSermonTemplate(active.template);sermonState={id:active.id,title:active.title,titleKind:cleanSermonTitleKind(active.titleKind),slides:active.slides,currentIndex:active.currentIndex,queuedSlideId:active.queuedSlideId,theme:cleanSermonTheme(active.theme),template,fontScale:cleanSermonFontScale(active.fontScale,template),highlightColor:cleanSermonHighlightColor(active.highlightColor),audioSpeed:cleanSermonAudioSpeed(active.audioSpeed),instrumentalSegments:cleanSermonInstrumentalSegments(active.instrumentalSegments),contextTranslation:cleanSermonTranslation(active.contextTranslation)};$('sermonTitle').value=active.title;$('sermonTitleKind').value=sermonState.titleKind;updateSermonAiPrompt();renderSermonPresentation();publishSermonState();await renderSavedSermons();}
+  if(nextActiveId&&sermonById.has(nextActiveId)){const active=sermonById.get(nextActiveId),template=cleanSermonTemplate(active.template);sermonState={id:active.id,title:active.title,titleKind:cleanSermonTitleKind(active.titleKind),slides:active.slides,currentIndex:active.currentIndex,queuedSlideId:active.queuedSlideId,theme:cleanSermonTheme(active.theme),template,verseTemplates:cleanSermonVerseTemplates(active.verseTemplates,active.verseTemplate),fontScale:cleanSermonFontScale(active.fontScale,'tdg-frame'),highlightColor:cleanSermonHighlightColor(active.highlightColor),audioSpeed:cleanSermonAudioSpeed(active.audioSpeed),instrumentalSegments:cleanSermonInstrumentalSegments(active.instrumentalSegments),contextTranslation:cleanSermonTranslation(active.contextTranslation)};$('sermonTitle').value=active.title;$('sermonTitleKind').value=sermonState.titleKind;updateSermonAiPrompt();renderSermonPresentation();publishSermonState();await renderSavedSermons();}
   await renderHistory();await loadVerses();
   status.className='json-status ok';status.textContent=`Restauration terminée : ${projects.filter(project=>project.saved).length} création(s), ${importedSermons.length} prédication(s), ${audioCount} piste(s) audio et ${importedVerses.length} verset(s) restauré(s).`;
  }catch(error){status.className='json-status error';status.textContent=`Restauration impossible : ${error.message}`;}
@@ -4287,7 +4524,7 @@ $('usePosterTemplate').onclick=async()=>{
   $('bgColor').value='#ffffff';stage.style.background='#ffffff';
   $('shadeOpacity').value='0';shade.style.opacity='0';$('shadeVal').textContent='0 %';
   $('backgroundBlur').value='0';setBgBlur();updateText();fitStage();
-  document.querySelector('.tab[data-tab="texte"]').click();
+  openAfficheTool('texte');
   setStatus('Modèle « Bible ouverte » prêt. Ajoute ton texte dans l’onglet Texte.');
   queueDraft();
  }catch(error){setStatus(`Impossible de charger le modèle « Bible ouverte » : ${error.message}`);}
@@ -4687,15 +4924,19 @@ $('copyVersePrompt').onclick=async()=>{
  catch(error){$('verseJsonInput').value=prompt;$('jsonImportStatus').textContent='Copie automatique indisponible : prompt placé dans la zone.';}
 };
 
-function applyVerseToPoster(verse){if(!textLayer){textLayer=addTextLayer(verse.text,'paragraph');if(!textLayer)return;}else{select(textLayer);textLayer._textValue=verse.text;textSegments=[];textLayer._segments=[];$('message').value=verse.text;lastMessageValue=verse.text;}textLayer._textValue=verse.text;textSegments=[];textLayer._segments=[];$('message').value=verse.text;lastMessageValue=verse.text;$('signatureText').value=verse.reference;updateText();queueDraft();document.querySelector('.tab[data-tab="texte"]').click();setStatus(`${verse.reference} ajouté à l’affiche.`);}
+function applyVerseToPoster(verse){if(!textLayer){textLayer=addTextLayer(verse.text,'paragraph');if(!textLayer)return;}else{select(textLayer);textLayer._textValue=verse.text;textSegments=[];textLayer._segments=[];$('message').value=verse.text;lastMessageValue=verse.text;}textLayer._textValue=verse.text;textSegments=[];textLayer._segments=[];$('message').value=verse.text;lastMessageValue=verse.text;$('signatureText').value=verse.reference;updateText();queueDraft();openAfficheTool('texte');setStatus(`${verse.reference} ajouté à l’affiche.`);}
 function useVerse(id){const verse=bibleVerses.find(item=>item.id===id);if(verse)applyVerseToPoster(verse);}
 $('centerText').onclick=()=>{if(textLayer){textLayer.style.left='8%';textLayer.style.top='25%';textLayer.style.width='84%';fitTextLayer();}signature.style.left='8%';signature.style.top='';signature.style.bottom='7%';queueDraft();};
 const mobileToolsQuery=window.matchMedia('(max-width:849px)');
-function syncMobileToolGroups(){document.querySelectorAll('details.mobile-tools').forEach(section=>{section.open=!mobileToolsQuery.matches;});}
+function syncMobileToolGroups(){if(mobileToolsQuery.matches)document.querySelectorAll('details.mobile-tools').forEach(section=>{section.open=false;});}
 syncMobileToolGroups();
 mobileToolsQuery.addEventListener('change',syncMobileToolGroups);
-document.querySelectorAll('.tab[data-tab]').forEach(button=>button.onclick=()=>{document.querySelectorAll('.tab[data-tab]').forEach(tab=>{const active=tab.dataset.tab===button.dataset.tab;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active));});const showingSermon=button.dataset.tab==='predication';document.body.classList.toggle('sermon-preview-mode',showingSermon);$('sermonStagePreview').classList.toggle('hidden',!showingSermon);stage.setAttribute('aria-label',showingSermon?'Aperçu de la projection':'Aperçu de l’affiche');document.body.classList.toggle('music-mode',button.dataset.tab==='musique');['texte','fond','image','format','historique','versets','musique','predication'].forEach(tab=>$('tab-'+tab).classList.toggle('hidden',tab!==button.dataset.tab));if(showingSermon)requestAnimationFrame(()=>requestAnimationFrame(fitSermonStagePreview));if(button.dataset.tab==='musique')animateMusicPreview();else{cancelAnimationFrame(musicPreviewAnimation);musicPreviewAnimation=0;}if(mobileToolsQuery.matches)$('editor').scrollTop=0;});
-$('mobileDownload').onclick=downloadPoster;
+function selectAfficheTool(tool){document.querySelectorAll('.poster-tool').forEach(button=>{const active=button.dataset.posterTool===tool;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active));});['texte','fond','image','format'].forEach(name=>$('tab-'+name).classList.toggle('hidden',name!==tool));if(mobileToolsQuery.matches)$('editor').scrollTop=0;}
+function openAfficheTool(tool){document.querySelector('.tab[data-tab="affiche"]').click();document.querySelector(`.poster-tool[data-poster-tool="${tool}"]`).click();}
+window.openAfficheTool=openAfficheTool;
+document.querySelectorAll('.poster-tool').forEach(button=>button.onclick=()=>selectAfficheTool(button.dataset.posterTool));
+document.querySelectorAll('.tab[data-tab]').forEach(button=>button.onclick=()=>{document.querySelectorAll('.tab[data-tab]').forEach(tab=>{const active=tab.dataset.tab===button.dataset.tab;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active));});$('mobileTabSelect').value=button.dataset.tab;const showingSermon=button.dataset.tab==='predication',showingSoundBank=button.dataset.tab==='banque-sons';document.body.classList.toggle('sermon-preview-mode',showingSermon);document.body.classList.toggle('sound-bank-mode',showingSoundBank);$('sermonStagePreview').classList.toggle('hidden',!showingSermon);stage.setAttribute('aria-label',showingSermon?'Aperçu de la projection':'Aperçu de l’affiche');document.body.classList.toggle('music-mode',button.dataset.tab==='musique');['affiche','historique','versets','musique','predication','banque-sons'].forEach(tab=>$('tab-'+tab).classList.toggle('hidden',tab!==button.dataset.tab));if(showingSermon)requestAnimationFrame(()=>requestAnimationFrame(fitSermonStagePreview));if(button.dataset.tab==='musique')animateMusicPreview();else{cancelAnimationFrame(musicPreviewAnimation);musicPreviewAnimation=0;}if(mobileToolsQuery.matches)$('editor').scrollTop=0;});
+$('mobileTabSelect').addEventListener('change',event=>document.querySelector(`.tab[data-tab="${event.target.value}"]`).click());
 function loadImg(src){return new Promise((resolve,reject)=>{if(!src){resolve(null);return;}const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src;});}
 function roundedRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.clip();}
 function splitLongWord(ctx,word,maxWidth){const parts=[];let part='';for(const char of Array.from(word)){if(part&&ctx.measureText(part+char).width>maxWidth){parts.push(part);part=char;}else part+=char;}if(part)parts.push(part);return parts;}
@@ -4745,8 +4986,8 @@ async function renderPosterCanvas(dims){
 async function downloadPoster(){
  try{
   const dims=format==='square'?[1080,1080]:format==='portrait'?[1080,1350]:[1080,1920],canvas=await renderPosterCanvas(dims);
-  const a=document.createElement('a'),exportedAt=Math.max(Date.now(),lastSavedAt+1);lastSavedAt=exportedAt;a.download=exportFileName($('signatureText').value,exportedAt);a.href=canvas.toDataURL('image/png');a.click();setStatus('Affiche PNG téléchargée !');$('mobileDownload').title='Affiche PNG téléchargée !';
- }catch(err){console.error(err);setStatus("Impossible d'exporter. Essaie avec une autre image.");$('mobileDownload').title="Impossible d'exporter l'affiche PNG.";}
+  const a=document.createElement('a'),exportedAt=Math.max(Date.now(),lastSavedAt+1);lastSavedAt=exportedAt;a.download=exportFileName($('signatureText').value,exportedAt);a.href=canvas.toDataURL('image/png');a.click();setStatus('Affiche PNG téléchargée !');$('download').title='Affiche PNG téléchargée !';
+ }catch(err){console.error(err);setStatus("Impossible d'exporter. Essaie avec une autre image.");$('download').title="Impossible d'exporter l'affiche PNG.";}
 }
 $('download').onclick=downloadPoster;
 function formatMusicTime(seconds){if(!Number.isFinite(seconds)||seconds<0)return'0:00';const value=Math.floor(seconds);return`${Math.floor(value/60)}:${String(value%60).padStart(2,'0')}`;}
