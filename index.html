@@ -738,7 +738,14 @@ header .history-actions{margin-left:auto}
   .tab-group-label{display:none}
   .tab{gap:3px;padding:7px 6px;font-size:11px}
 }
+body.ai-response-mode .preview-wrap{display:none!important}
+body.ai-response-mode main{grid-template-columns:minmax(0,900px);justify-content:center}
+body.ai-response-mode #tab-reponse-ia .controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.ai-response-mode #aiResponseInput,body.ai-response-mode #aiResponseOutput{min-height:260px;max-height:42dvh}
 @media(max-width:849px){
+  body.ai-response-mode main{grid-template-rows:minmax(0,1fr)}
+  body.ai-response-mode #tab-reponse-ia .controls{grid-template-columns:minmax(0,1fr)}
+  body.ai-response-mode #aiResponseInput,body.ai-response-mode #aiResponseOutput{min-height:150px;max-height:30dvh}
   .workspace-status#status{padding:3px 12px}
   .mobile-tab-select{display:flex;flex:none;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid #e0e5ed;background:#fff}
   .mobile-tab-select>span{flex:none;color:#667085;font-size:11px;font-weight:700}
@@ -750,7 +757,8 @@ header .history-actions{margin-left:auto}
   #editor>.panel:first-child{padding:12px}
 }
 </style>
-<link rel="stylesheet" href="./sound-bank.css?v=10">
+<link rel="stylesheet" href="./sound-bank.css?v=19">
+<link rel="stylesheet" href="./video-editor.css?v=2">
 </head>
 <body>
 <div id="launchSplash" class="launch-splash hidden" aria-hidden="true">
@@ -766,13 +774,18 @@ header .history-actions{margin-left:auto}
 <header><span class="brand-mark" aria-hidden="true">✦</span><div class="brand-copy"><h1>Studio WhatsApp</h1><p>Crée tes affiches et vidéos de statut personnalisées.</p></div><div class="history-actions" role="group" aria-label="Historique des modifications"><button id="undoButton" type="button" aria-label="Annuler" title="Annuler" disabled>↶</button><button id="redoButton" type="button" aria-label="Rétablir" title="Rétablir" disabled>↷</button></div><div class="mobile-actions"><button id="download" type="button" class="primary" aria-label="Télécharger l'affiche PNG">↓ PNG</button><button id="resetAll" type="button" aria-label="Créer une nouvelle affiche">Nouvelle</button></div></header>
 <label class="mobile-tab-select" for="mobileTabSelect"><span>Ouvrir un menu</span><select id="mobileTabSelect" aria-label="Choisir un menu">
   <optgroup label="Affiche"><option value="affiche">Affiche</option></optgroup>
+  <optgroup label="Rédaction"><option value="reponse-ia">Nettoyer un texte IA</option></optgroup>
   <optgroup label="Bibliothèque"><option value="historique">Historique</option><option value="versets">Versets</option></optgroup>
   <optgroup label="Audio"><option value="musique">Musique</option><option value="banque-sons">Banque de sons</option></optgroup>
+  <optgroup label="Création vidéo"><option value="video">Vidéo + sous-titres</option></optgroup>
   <optgroup label="Présentation"><option value="predication">Prédication</option></optgroup>
 </select></label>
 <nav class="tabs" role="tablist" aria-label="Menus de Studio">
   <div class="tab-group">
     <button id="top-tab-affiche" class="tab active" data-tab="affiche" type="button" role="tab" aria-selected="true" aria-controls="tab-affiche" aria-label="Affiche"><span class="tab-icon" aria-hidden="true">✦</span><span>Affiche</span></button>
+  </div>
+  <div class="tab-group"><span class="tab-group-label">Rédaction</span>
+    <button id="top-tab-reponse-ia" class="tab" data-tab="reponse-ia" type="button" role="tab" aria-selected="false" aria-controls="tab-reponse-ia" aria-label="Nettoyer un texte IA"><span class="tab-icon" aria-hidden="true">✧</span><span>Nettoyer</span></button>
   </div>
   <div class="tab-group"><span class="tab-group-label">Bibliothèque</span>
     <button class="tab" data-tab="historique" type="button" role="tab" aria-selected="false" aria-label="Historique"><span class="tab-icon" aria-hidden="true">◷</span><span>Historique</span></button>
@@ -781,6 +794,9 @@ header .history-actions{margin-left:auto}
   <div class="tab-group"><span class="tab-group-label">Audio</span>
     <button class="tab" data-tab="musique" type="button" role="tab" aria-selected="false" aria-label="Musique"><span class="tab-icon" aria-hidden="true">♫</span><span>Musique</span></button>
     <button class="tab" data-tab="banque-sons" type="button" role="tab" aria-selected="false" aria-label="Banque de sons"><span class="tab-icon" aria-hidden="true">♫</span><span>Sons</span></button>
+  </div>
+  <div class="tab-group"><span class="tab-group-label">Création vidéo</span>
+    <button id="top-tab-video" class="tab" data-tab="video" type="button" role="tab" aria-selected="false" aria-controls="tab-video" aria-label="Vidéo avec sous-titres"><span class="tab-icon" aria-hidden="true">▶</span><span>Vidéo</span></button>
   </div>
   <div class="tab-group"><span class="tab-group-label">Présentation</span>
     <button class="tab" data-tab="predication" type="button" role="tab" aria-selected="false" aria-label="Prédication"><span class="tab-icon" aria-hidden="true">▤</span><span>Prédication</span></button>
@@ -980,6 +996,24 @@ header .history-actions{margin-left:auto}
       </div>
     </div>
     </div>
+    <div id="tab-reponse-ia" class="hidden" role="tabpanel" aria-labelledby="top-tab-reponse-ia">
+      <h3>Nettoyer la mise en forme d’un texte IA</h3>
+      <p class="hint">Colle ton texte puis choisis les caractères de mise en forme à retirer. Les mots et les retours à la ligne restent inchangés.</p>
+      <div class="controls">
+        <div class="field full"><strong>Caractères à retirer</strong></div>
+        <label class="field full checkline" for="aiFilterAsterisks"><input id="aiFilterAsterisks" type="checkbox" checked><span>Astérisques <code>*</code> (par exemple <code>**gras**</code>)</span></label>
+        <label class="field full checkline" for="aiFilterEmoji"><input id="aiFilterEmoji" type="checkbox"><span>Émojis (visages, drapeaux et symboles)</span></label>
+        <label class="field full checkline" for="aiEmojiPunctuation"><input id="aiEmojiPunctuation" type="checkbox" checked disabled><span>Ajouter un point si un émoji termine une ligne sans ponctuation finale</span></label>
+        <label class="field full checkline" for="aiFilterHeadings"><input id="aiFilterHeadings" type="checkbox"><span>Dièses de titres Markdown en début de ligne (<code>## Titre</code>)</span></label>
+        <label class="field full checkline" for="aiFilterUnderscores"><input id="aiFilterUnderscores" type="checkbox"><span>Traits de soulignement utilisés comme marqueurs (<code>_italique_</code>)</span></label>
+        <label class="field full checkline" for="aiFilterBackticks"><input id="aiFilterBackticks" type="checkbox"><span>Accents graves <code>`</code> (mise en forme de code)</span></label>
+        <div class="field"><label for="aiResponseInput">Texte d’origine</label><textarea id="aiResponseInput" spellcheck="false" placeholder="Colle ici la réponse à nettoyer…"></textarea></div>
+        <div class="field"><label for="aiResponseOutput">Résultat</label><textarea id="aiResponseOutput" spellcheck="false" readonly placeholder="Le texte nettoyé apparaîtra ici…"></textarea></div>
+        <p class="hint field full">Le traitement se fait sur cet appareil. Aucun texte n’est réécrit, corrigé ou envoyé en ligne.</p>
+        <div class="field full row"><button id="formatAIResponse" type="button" class="primary">Retirer les marqueurs choisis</button><button id="copyAIResponse" type="button">Copier le résultat</button><button id="clearAIResponse" type="button">Effacer</button></div>
+        <p id="aiResponseStatus" class="hint field full" role="status" aria-live="polite"></p>
+      </div>
+    </div>
     <div id="tab-historique" class="hidden" role="tabpanel">
       <div class="controls">
         <div class="field full"><button class="primary" id="saveProject" type="button">Enregistrer cette création</button></div>
@@ -1092,6 +1126,103 @@ header .history-actions{margin-left:auto}
       </div>
     </div>
     </div>
+      <div id="tab-video" class="hidden" role="tabpanel" aria-labelledby="top-tab-video">
+        <div class="video-editor-heading">
+          <h2>Créer une vidéo avec sous-titres</h2>
+          <p>Importe ton audio, demande à une IA de préparer un script de montage avec le prompt de l’app, puis colle le résultat ici. L’app transforme ce script en scènes et sous-titres synchronisés.</p>
+        </div>
+        <div class="video-editor-layout">
+          <div class="video-editor-controls">
+            <section class="video-editor-section" aria-labelledby="videoMediaTitle">
+              <h3 id="videoMediaTitle">1. Choisir l’audio</h3>
+              <label for="videoAudioFile">Choisir l’audio</label>
+              <input id="videoAudioFile" class="video-editor-input" type="file" accept="audio/*">
+              <audio id="videoAudio" controls preload="metadata" hidden></audio>
+              <p id="videoAudioInfo" class="hint" role="status">Aucune piste audio sélectionnée.</p>
+              <label for="videoSrtFile">Importer un SRT directement (facultatif)</label>
+              <input id="videoSrtFile" class="video-editor-input" type="file" accept=".srt,text/plain">
+              <p id="videoSrtInfo" class="hint" role="status">Facultatif : les sous-titres peuvent aussi être fournis dans le script JSON de l’IA.</p>
+              <details class="video-srt-editor">
+                <summary>Adapter un SRT importé directement (facultatif)</summary>
+                <p class="hint">Modifie le SRT ci-dessous, puis applique-le pour actualiser les sous-titres. Les numéros, minutages et textes doivent garder le format SRT.</p>
+                <textarea id="videoSrtSource" class="video-editor-input" rows="10" spellcheck="false" aria-label="Texte SRT à adapter" placeholder="Le contenu du SRT importé apparaîtra ici."></textarea>
+                <button id="applyVideoSrt" type="button">Appliquer les modifications du SRT</button>
+              </details>
+            </section>
+            <section class="video-editor-section" aria-labelledby="videoPromptTitle">
+              <h3 id="videoPromptTitle">2. Demander un script de montage à une IA</h3>
+              <p class="hint">Copie le prompt, colle-le dans l’IA de ton choix, puis ajoute le texte de ton SRT. Demande à l’IA de retourner uniquement le JSON prévu pour l’application.</p>
+              <label for="videoVisualPalette">Palette de couleurs des affiches et des images</label>
+              <input id="videoVisualPalette" class="video-editor-input" type="text" maxlength="240" value="Bleu nuit (#1c3150), or doux (#f0cf86) et blanc ; contraste élevé.">
+              <p class="hint">Cette palette sera ajoutée au prompt. L’IA pourra varier entre les modèles d’affiche existants, sans être limitée à un seul style. Tu peux modifier les couleurs avant de copier le prompt.</p>
+              <button id="copyVideoPrompt" type="button" class="primary">Copier le prompt de montage vidéo</button>
+              <textarea id="videoPromptText" rows="9" readonly aria-label="Prompt de montage vidéo généré par l’application"></textarea>
+              <label for="videoScriptJson">Coller ici le script JSON obtenu avec l’IA</label>
+              <textarea id="videoScriptJson" class="video-editor-input" rows="12" spellcheck="false" placeholder='{"title":"Mon montage","scenes":[...],"subtitles":[...]}'></textarea>
+              <button id="loadVideoScript" type="button">Lire le script et préparer le montage</button>
+              <p id="videoScriptStatus" class="hint" role="status" aria-live="polite">Le script doit contenir les scènes visuelles et les sous-titres minutés.</p>
+              <div id="videoImagePromptPanel" class="video-image-prompts" hidden>
+                <h4>Prompts des images illustratives</h4>
+                <p class="hint">Chaque proposition indique quand l’image apparaît, pendant combien de temps, et reprend la palette choisie. Copie les prompts pour créer tes images dans l’IA de ton choix.</p>
+                <button id="copyAllVideoImagePrompts" type="button">Copier tous les prompts avec leurs minutages</button>
+                <div id="videoImagePromptList" class="video-image-prompt-list"></div>
+                <p id="videoImagePromptStatus" class="hint" role="status" aria-live="polite"></p>
+              </div>
+            </section>
+            <section class="video-editor-section" aria-labelledby="videoSceneTitle">
+              <h3 id="videoSceneTitle">3. Vérifier les scènes visuelles</h3>
+              <p class="hint">Les scènes du script s’affichent ci-dessous. Tu peux aussi ajouter une affiche manuellement. Pour les scènes « Image », joins une vraie photo à l’aide du bouton de la scène.</p>
+              <label for="videoSceneType">Type de scène</label>
+              <select id="videoSceneType" class="video-editor-input">
+                <option value="verse">Affiche de verset</option>
+                <option value="text">Affiche de texte</option>
+                <option value="image">Image ou photo</option>
+              </select>
+              <label for="videoSceneHeading">Titre (facultatif)</label>
+              <input id="videoSceneHeading" class="video-editor-input" type="text" maxlength="100" placeholder="Ex. Un message d’espérance">
+              <div id="videoSceneReferenceField">
+                <label for="videoSceneReference">Référence du verset</label>
+                <input id="videoSceneReference" class="video-editor-input" type="text" maxlength="100" placeholder="Ex. Psaume 23:1">
+              </div>
+              <label for="videoSceneBody">Texte à afficher</label>
+              <textarea id="videoSceneBody" class="video-editor-input" rows="4" maxlength="1800" placeholder="Saisis le texte ou le verset qui apparaîtra sur cette scène."></textarea>
+              <div id="videoSceneImageField" hidden>
+                <label for="videoSceneImage">Choisir une vraie image ou photo</label>
+                <input id="videoSceneImage" class="video-editor-input" type="file" accept="image/*">
+              </div>
+              <button id="addVideoScene" type="button" class="primary">Ajouter cette scène</button>
+              <div id="videoSceneList" class="video-scene-list" aria-label="Scènes de la vidéo"></div>
+              <p id="videoSceneStatus" class="hint" role="status" aria-live="polite">Aucune scène ajoutée.</p>
+            </section>
+            <section class="video-editor-section" aria-labelledby="videoExportTitle">
+              <h3 id="videoExportTitle">4. Prévisualiser et exporter</h3>
+              <label for="videoFormat">Format de la vidéo</label>
+              <select id="videoFormat" class="video-editor-input">
+                <option value="portrait">Vertical · 9:16</option>
+                <option value="landscape">Horizontal · 16:9</option>
+              </select>
+              <div class="video-preview-controls">
+                <button id="videoPreviewPlay" type="button" disabled>▶ Lire l’aperçu</button>
+                <label for="videoPreviewSeek">Position dans la piste</label>
+                <input id="videoPreviewSeek" class="video-editor-input" type="range" min="0" max="0" step="0.1" value="0" disabled>
+                <span id="videoPreviewTime" class="hint">0:00 / 0:00</span>
+              </div>
+              <button id="exportVideoProject" type="button" class="primary" disabled>Créer la vidéo complète</button>
+              <progress id="videoExportProgress" max="1" value="0" hidden></progress>
+              <p id="videoExportStatus" class="hint" role="status" aria-live="polite">Importe l’audio, puis colle le script JSON obtenu avec le prompt de montage.</p>
+              <p id="videoProjectStorageStatus" role="status">Le projet et ses médias seront enregistrés localement sur cet appareil.</p>
+              <video id="videoExportResult" controls playsinline hidden></video>
+              <a id="downloadVideoProject" class="button primary hidden" download>Télécharger la vidéo</a>
+              <p class="hint">L’export se fait en temps réel : garde cette page ouverte. MP4 ou WebM selon les formats disponibles dans le navigateur. Les médias et le projet restent sur cet appareil.</p>
+            </section>
+          </div>
+          <section class="video-editor-preview" aria-label="Aperçu du montage">
+            <h3>Aperçu du montage</h3>
+            <canvas id="videoPreviewCanvas" width="1080" height="1920" aria-label="Aperçu de la scène et du sous-titre au temps choisi"></canvas>
+            <p id="videoPreviewCaption" class="hint">Les sous-titres SRT apparaîtront ici au moment correspondant.</p>
+          </section>
+        </div>
+      </div>
       <div id="tab-predication" class="hidden" role="tabpanel">
         <div class="sermon-layout">
           <p class="hint field full">Prépare un déroulé de prédication : versets, titres, parties et notes. Le contenu est enregistré automatiquement sur cet appareil.</p>
@@ -1220,10 +1351,10 @@ header .history-actions{margin-left:auto}
           <div class="sound-bank-card">
             <div class="sound-bank-import-grid">
               <div class="field"><label for="soundBankJsonFile">Importer une liste JSON</label><input id="soundBankJsonFile" type="file" accept=".json,application/json"></div>
-              <div class="field"><label for="soundBankJsonText">Ou coller les noms</label><textarea id="soundBankJsonText" rows="3" placeholder='["a", "b", "bonjour"]'></textarea></div>
+              <div class="field"><label for="soundBankJsonText">Ou coller les mots</label><textarea id="soundBankJsonText" rows="3" placeholder='["les", "voyelles", "ami"]'></textarea></div>
               <button type="button" id="soundBankLoadJson" class="primary">Charger les noms</button>
             </div>
-            <p class="hint">Liste de textes ou objet JSON avec <code>names</code>, <code>items</code> ou <code>words</code>.</p>
+            <p class="hint">Une entrée par mot, y compris les articles. Deux mots proches gardent chacun leur timecode.</p>
           </div>
           <div id="soundBankRecordSettings" class="sound-bank-card">
             <div class="sound-bank-settings">
@@ -1245,12 +1376,35 @@ header .history-actions{margin-left:auto}
           <section class="sound-bank-stage-card sound-bank-stage-now" aria-label="Son actuel">
             <span>MAINTENANT</span>
             <strong id="soundBankCurrentName">—</strong>
+            <small id="soundBankCurrentCategory" class="sound-bank-type-badge">À préciser</small>
           </section>
           <section class="sound-bank-stage-card sound-bank-stage-next" aria-label="Son suivant">
             <span id="soundBankNextCount">À SUIVRE</span>
             <strong id="soundBankNextName">—</strong>
+            <small id="soundBankNextCategory" class="sound-bank-type-badge">À préciser</small>
           </section>
         </div>
+        <section id="soundBankItemProfileControls" class="sound-bank-item-profile" aria-label="Type et paramètres de l’élément">
+          <label for="soundBankItemCategory">Catégorie
+            <select id="soundBankItemCategory">
+              <option value="auto">Automatique</option>
+              <option value="letter">Lettre / graphème</option>
+              <option value="monosyllable">Mot monosyllabique</option>
+              <option value="polysyllable">Mot polysyllabique</option>
+              <option value="unknown">Inconnu / expression</option>
+            </select>
+          </label>
+          <label for="soundBankItemDuration">Durée de pré-sélection (s)
+            <input id="soundBankItemDuration" type="number" min="0.10" max="10" step="0.05">
+          </label>
+          <label for="soundBankItemSilenceThreshold">Seuil silence (ms)
+            <input id="soundBankItemSilenceThreshold" type="number" min="50" max="3000" step="10">
+          </label>
+          <label for="soundBankItemGapTolerance">Tolérance micro-pause (ms)
+            <input id="soundBankItemGapTolerance" type="number" min="0" max="1000" step="10">
+          </label>
+          <p id="soundBankItemProfileSummary" class="hint"></p>
+        </section>
         <details class="sound-bank-file-options">
           <summary>Nom du fichier : <span id="soundBankFileNamePreview"></span></summary>
           <div class="field"><label for="soundBankFileName">Modifier le nom exporté</label><input id="soundBankFileName" type="text" maxlength="120" autocomplete="off"></div>
@@ -1258,9 +1412,44 @@ header .history-actions{margin-left:auto}
         <div id="soundBankWaveEditor">
           <div class="sound-bank-wave-wrap">
             <canvas id="soundBankWaveform" width="1200" height="140" role="slider" tabindex="0" aria-label="Onde audio. Glissez pour sélectionner un segment." aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
-            <div class="sound-bank-time"><span id="soundBankSelectionStart">0:00.0</span><span id="soundBankAudioDuration">0:00.0</span><span id="soundBankSelectionEnd">0:00.0</span></div>
+            <div class="sound-bank-time"><span id="soundBankWaveViewStart">0:00.0</span><span id="soundBankWaveViewMiddle">0:00.0</span><span id="soundBankWaveViewEnd">0:00.0</span></div>
           </div>
-          <div class="sound-bank-trim"><label>Début <input id="soundBankTrimStart" type="range" min="0" max="0" value="0" step="10"></label><label>Fin <input id="soundBankTrimEnd" type="range" min="0" max="0" value="0" step="10"></label></div>
+          <div class="sound-bank-wave-zoom">
+            <label for="soundBankWaveZoom">Zoom de l’onde <output id="soundBankWaveZoomValue">1×</output><input id="soundBankWaveZoom" type="range" min="1" max="20" step="1" value="1"></label>
+            <label for="soundBankWavePosition">Déplacer la fenêtre <input id="soundBankWavePosition" type="range" min="0" max="1000" step="1" value="0" disabled></label>
+          </div>
+          <section class="sound-bank-magnifier" aria-labelledby="soundBankMagnifierTitle">
+            <div class="sound-bank-magnifier-heading">
+              <strong id="soundBankMagnifierTitle">Loupe chirurgicale · fenêtre de 1,6 s</strong>
+              <output id="soundBankMagnifierTime" aria-live="polite">00:00.00</output>
+              <span id="soundBankMagnifierActive">Poignée active : Début</span>
+            </div>
+            <canvas id="soundBankMagnifier" width="1200" height="150" role="slider" tabindex="0" aria-label="Loupe de l’onde. Glissez pour déplacer la poignée active." aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></canvas>
+            <label class="sound-bank-check sound-bank-snap"><input id="soundBankSilenceSnap" type="checkbox"><span>Aimant silence (facultatif)</span></label>
+            <p class="hint">La loupe suit la poignée active. Faites glisser l’onde ou utilisez les flèches : ±0,05 s, ou Maj + flèches pour ±0,01 s.</p>
+          </section>
+          <div class="sound-bank-trim">
+            <div class="sound-bank-trim-control">
+              <div class="sound-bank-trim-heading"><label for="soundBankTrimStart">Début</label><output id="soundBankTrimStartValue">0:00.000</output></div>
+              <input id="soundBankTrimStart" type="range" min="0" max="0" value="0" step="1">
+              <div class="sound-bank-fine-controls" aria-label="Ajustement fin du début">
+                <button type="button" data-sound-handle="start" data-sound-step="-50" aria-label="Reculer le début de 0,05 seconde">−0,05 s</button>
+                <button type="button" data-sound-handle="start" data-sound-step="-10" aria-label="Reculer le début de 0,01 seconde">−0,01 s</button>
+                <button type="button" data-sound-handle="start" data-sound-step="10" aria-label="Avancer le début de 0,01 seconde">+0,01 s</button>
+                <button type="button" data-sound-handle="start" data-sound-step="50" aria-label="Avancer le début de 0,05 seconde">+0,05 s</button>
+              </div>
+            </div>
+            <div class="sound-bank-trim-control">
+              <div class="sound-bank-trim-heading"><label for="soundBankTrimEnd">Fin</label><output id="soundBankTrimEndValue">0:00.000</output></div>
+              <input id="soundBankTrimEnd" type="range" min="0" max="0" value="0" step="1">
+              <div class="sound-bank-fine-controls" aria-label="Ajustement fin de la fin">
+                <button type="button" data-sound-handle="end" data-sound-step="-50" aria-label="Reculer la fin de 0,05 seconde">−0,05 s</button>
+                <button type="button" data-sound-handle="end" data-sound-step="-10" aria-label="Reculer la fin de 0,01 seconde">−0,01 s</button>
+                <button type="button" data-sound-handle="end" data-sound-step="10" aria-label="Avancer la fin de 0,01 seconde">+0,01 s</button>
+                <button type="button" data-sound-handle="end" data-sound-step="50" aria-label="Avancer la fin de 0,05 seconde">+0,05 s</button>
+              </div>
+            </div>
+          </div>
         </div>
         <audio id="soundBankClipAudio" controls preload="metadata" hidden></audio>
         <p id="soundBankStatus" class="hint" role="status" aria-live="polite"></p>
@@ -1273,8 +1462,39 @@ header .history-actions{margin-left:auto}
         </div>
         <div id="soundBankCutActions" class="sound-bank-actions" hidden>
           <button type="button" id="soundBankPlaySelection" disabled>▶ Écouter</button>
+          <button type="button" id="soundBankPlayEnd" disabled>Tester la fin · 0,30 s</button>
           <button type="button" id="soundBankSaveSegment" class="primary" disabled>Garder et passer au suivant →</button>
+          <button type="button" id="soundBankChainNext" disabled>Enchaîner directement →</button>
           <button type="button" id="soundBankSkipSegment" disabled>Ignorer ce nom</button>
+        </div>
+        <div class="sound-bank-silence-tools">
+          <h3>Détecter les pauses et préparer les timecodes</h3>
+          <p class="hint">L’analyse reste dans ce navigateur et repère les baisses de volume, pas les mots. Le type et ses durées/seuils sont estimés pour chaque ligne; tu peux les modifier. Pour une micro-pause, la tolérance abaisse le seuil minimal de silence. Mets un mot par ligne : « les » et « voyelles » gardent chacun leur timecode. À l’enregistrement d’un mot, le suivant commence 0,05 s après sa fin; « Enchaîner directement » réduit l’écart à 0,03 s.</p>
+          <div class="sound-bank-silence-controls">
+            <label for="soundBankSilenceThreshold">Niveau sonore <output id="soundBankSilenceThresholdValue">−36 dB</output><input id="soundBankSilenceThreshold" type="range" min="-60" max="-18" step="1" value="-36"></label>
+            <label for="soundBankMinimumSilence">Pause minimale absolue (ms)<input id="soundBankMinimumSilence" type="number" min="50" max="3000" step="10" value="50"></label>
+            <label for="soundBankSilencePadding">Marge autour (ms)<input id="soundBankSilencePadding" type="number" min="0" max="500" step="10" value="80"></label>
+            <button type="button" id="soundBankDetectSilence" class="primary" disabled>Détecter et associer</button>
+          </div>
+          <p id="soundBankSilenceStatus" class="hint" role="status" aria-live="polite"></p>
+          <details id="soundBankSrtDetails">
+            <summary>Afficher et exporter les timecodes SRT / JSON</summary>
+            <p class="hint">Chaque ligne conserve son objet JSON indépendant { index, word, start, end }, en secondes au centième. Les timecodes SRT peuvent se suivre sans pause; ils ne sont jamais fusionnés. Vérifie les limites avant l’export.</p>
+            <section class="sound-bank-timing-analysis" aria-labelledby="soundBankTimingTitle">
+              <h4 id="soundBankTimingTitle">Analyse des durées et des pauses</h4>
+              <div class="sound-bank-timing-stats">
+                <div><span>Durée moyenne d’un mot</span><strong id="soundBankAverageWordDuration">—</strong></div>
+                <div><span>Mot le plus court</span><strong id="soundBankShortestWord">—</strong></div>
+                <div><span>Mot le plus long</span><strong id="soundBankLongestWord">—</strong></div>
+                <div><span>Pause moyenne entre les mots</span><strong id="soundBankAverageWordGap">—</strong></div>
+              </div>
+              <p id="soundBankArticleGaps" class="hint">Les écarts après les articles seront indiqués ici.</p>
+              <p class="hint">Repère du relevé fourni : environ 1,64 s par mot en moyenne et 0,20 s entre « les » et « voyelles ». Ces valeurs servent de comparaison; vérifie chaque audio à l’écoute.</p>
+            </section>
+            <textarea id="soundBankSrtPreview" rows="8" readonly aria-label="Aperçu des timecodes SRT"></textarea>
+            <label class="sound-bank-srt-confirm"><input id="soundBankSrtConfirmed" type="checkbox" disabled><span>J’ai vérifié les textes et les limites des sous-titres.</span></label>
+            <div class="sound-bank-srt-actions"><button type="button" id="soundBankExportSrt" class="primary" disabled>Exporter le fichier SRT</button><button type="button" id="soundBankExportJson" disabled>Exporter les timecodes JSON</button><span id="soundBankSrtStatus" class="hint" role="status" aria-live="polite"></span></div>
+          </details>
         </div>
         <button type="button" id="soundBankExport" class="sound-bank-export primary" disabled>Exporter les sons (ZIP)</button>
       </div>
@@ -1436,7 +1656,8 @@ header .history-actions{margin-left:auto}
   </form>
 </dialog>
 <script src="./vendor/html2canvas.min.js"></script>
-<script src="./sound-bank.js?v=9"></script>
+<script src="./sound-bank.js?v=18"></script>
+<script src="./video-editor.js?v=9"></script>
 <script>
 const $=id=>document.getElementById(id);
 const isSermonOutput=new URLSearchParams(location.search).get('presentation')==='output';
@@ -4935,8 +5156,82 @@ function selectAfficheTool(tool){document.querySelectorAll('.poster-tool').forEa
 function openAfficheTool(tool){document.querySelector('.tab[data-tab="affiche"]').click();document.querySelector(`.poster-tool[data-poster-tool="${tool}"]`).click();}
 window.openAfficheTool=openAfficheTool;
 document.querySelectorAll('.poster-tool').forEach(button=>button.onclick=()=>selectAfficheTool(button.dataset.posterTool));
-document.querySelectorAll('.tab[data-tab]').forEach(button=>button.onclick=()=>{document.querySelectorAll('.tab[data-tab]').forEach(tab=>{const active=tab.dataset.tab===button.dataset.tab;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active));});$('mobileTabSelect').value=button.dataset.tab;const showingSermon=button.dataset.tab==='predication',showingSoundBank=button.dataset.tab==='banque-sons';document.body.classList.toggle('sermon-preview-mode',showingSermon);document.body.classList.toggle('sound-bank-mode',showingSoundBank);$('sermonStagePreview').classList.toggle('hidden',!showingSermon);stage.setAttribute('aria-label',showingSermon?'Aperçu de la projection':'Aperçu de l’affiche');document.body.classList.toggle('music-mode',button.dataset.tab==='musique');['affiche','historique','versets','musique','predication','banque-sons'].forEach(tab=>$('tab-'+tab).classList.toggle('hidden',tab!==button.dataset.tab));if(showingSermon)requestAnimationFrame(()=>requestAnimationFrame(fitSermonStagePreview));if(button.dataset.tab==='musique')animateMusicPreview();else{cancelAnimationFrame(musicPreviewAnimation);musicPreviewAnimation=0;}if(mobileToolsQuery.matches)$('editor').scrollTop=0;});
+document.querySelectorAll('.tab[data-tab]').forEach(button=>button.onclick=()=>{
+ document.querySelectorAll('.tab[data-tab]').forEach(tab=>{const active=tab.dataset.tab===button.dataset.tab;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active));});
+ $('mobileTabSelect').value=button.dataset.tab;
+ const showingSermon=button.dataset.tab==='predication',showingSoundBank=button.dataset.tab==='banque-sons',showingAIResponse=button.dataset.tab==='reponse-ia',showingVideo=button.dataset.tab==='video';
+ document.body.classList.toggle('sermon-preview-mode',showingSermon);document.body.classList.toggle('sound-bank-mode',showingSoundBank);document.body.classList.toggle('ai-response-mode',showingAIResponse);
+ document.body.classList.toggle('video-editor-mode',showingVideo);
+ $('sermonStagePreview').classList.toggle('hidden',!showingSermon);stage.setAttribute('aria-label',showingSermon?'Aperçu de la projection':'Aperçu de l’affiche');document.body.classList.toggle('music-mode',button.dataset.tab==='musique');
+ ['affiche','reponse-ia','historique','versets','musique','predication','banque-sons','video'].forEach(tab=>$('tab-'+tab).classList.toggle('hidden',tab!==button.dataset.tab));
+ if(showingSermon)requestAnimationFrame(()=>requestAnimationFrame(fitSermonStagePreview));
+ if(button.dataset.tab==='musique')animateMusicPreview();else{cancelAnimationFrame(musicPreviewAnimation);musicPreviewAnimation=0;}
+ if(mobileToolsQuery.matches)$('editor').scrollTop=0;
+});
 $('mobileTabSelect').addEventListener('change',event=>document.querySelector(`.tab[data-tab="${event.target.value}"]`).click());
+const aiEmojiSequence=String.raw`(?:\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3|\u{1F3F4}[\u{E0020}-\u{E007E}]+\u{E007F}|\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?(?:\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?(?:\p{Emoji_Modifier})?)*)`;
+function removeAIEmojiSymbols(line){
+ const emojiWithSpacing=new RegExp(`([ \\t]*)${aiEmojiSequence}(?:[ \\t]*${aiEmojiSequence})*([ \\t]*)`,'gu');
+ return line.replace(emojiWithSpacing,(match,before,after,offset,source)=>{
+  const previous=source.slice(0,offset),next=source.slice(offset+match.length);
+  if(!previous.trim()||!next.trim())return '';
+  if(/^[,.;:!?…]/u.test(next.trimStart()))return '';
+  return ' ';
+ });
+}
+function removeAIEmojiFromLine(line,addTerminalPeriod){
+ const leadingEmoji=new RegExp(`^([ \\t]*)(?:${aiEmojiSequence}(?:[ \\t]*${aiEmojiSequence})*)[ \\t]*`,'u');
+ line=line.replace(leadingEmoji,'$1');
+ const emojiAtEnd=new RegExp(`^(.*?)(?:${aiEmojiSequence}(?:[ \\t]*${aiEmojiSequence})*)([ \\t]*)$`,'u');
+ const ending=line.match(emojiAtEnd);
+ if(!ending)return removeAIEmojiSymbols(line);
+ const [,before,trailingSpace]=ending;
+ if(!addTerminalPeriod)return removeAIEmojiSymbols(line);
+ const content=before.replace(/[ \t]+$/,'');
+ if(!content)return before+trailingSpace;
+ if(/[.!?…,:;]$/u.test(content))return content+trailingSpace;
+ return content+'.'+trailingSpace;
+}
+function cleanAIResponseText(value,{asterisks,emoji,emojiPunctuation,headings,underscores,backticks}){
+ let result=String(value);
+ if(emoji)result=result.split('\n').map(line=>removeAIEmojiFromLine(line,emojiPunctuation)).join('\n');
+ if(asterisks)result=result.replace(/\*/g,'');
+ if(headings)result=result.replace(/(^|\n)([ \t]*)#{1,6}(?=[ \t])/g,'$1$2');
+ if(underscores)result=result.replace(/(^|\s)_([^_\n]+)_(?=$|[\s.,!?;:)])/gm,'$1$2');
+ if(backticks)result=result.replace(/`/g,'');
+ return result;
+}
+$('formatAIResponse').onclick=()=>{
+ const input=$('aiResponseInput').value;
+ if(!input.length){$('aiResponseStatus').textContent='Colle d’abord le texte à nettoyer.';return;}
+ $('aiResponseOutput').value=cleanAIResponseText(input,{
+  asterisks:$('aiFilterAsterisks').checked,
+  emoji:$('aiFilterEmoji').checked,
+  emojiPunctuation:$('aiEmojiPunctuation').checked,
+  headings:$('aiFilterHeadings').checked,
+  underscores:$('aiFilterUnderscores').checked,
+  backticks:$('aiFilterBackticks').checked
+ });
+ $('aiResponseStatus').textContent='Nettoyage terminé. Les marqueurs choisis sont retirés et un point final est ajouté après un émoji si nécessaire.';
+};
+$('aiFilterEmoji').addEventListener('change',event=>{$('aiEmojiPunctuation').disabled=!event.target.checked;});
+$('copyAIResponse').onclick=async()=>{
+ const output=$('aiResponseOutput');
+ if(!output.value.length){$('aiResponseStatus').textContent='Aucun résultat à copier. Nettoie d’abord un texte.';return;}
+ try{
+  await navigator.clipboard.writeText(output.value);
+  $('aiResponseStatus').textContent='Résultat copié.';
+ }catch(error){
+  output.focus();output.select();
+  try{
+   if(document.execCommand('copy'))$('aiResponseStatus').textContent='Résultat copié.';
+   else $('aiResponseStatus').textContent='Copie automatique indisponible. Le résultat est sélectionné : copie-le manuellement.';
+  }catch(fallbackError){$('aiResponseStatus').textContent='Copie impossible dans ce navigateur. Sélectionne le résultat pour le copier manuellement.';}
+ }
+};
+$('clearAIResponse').onclick=()=>{
+ $('aiResponseInput').value='';$('aiResponseOutput').value='';$('aiResponseStatus').textContent='Les zones ont été effacées.';$('aiResponseInput').focus();
+};
 function loadImg(src){return new Promise((resolve,reject)=>{if(!src){resolve(null);return;}const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src;});}
 function roundedRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.clip();}
 function splitLongWord(ctx,word,maxWidth){const parts=[];let part='';for(const char of Array.from(word)){if(part&&ctx.measureText(part+char).width>maxWidth){parts.push(part);part=char;}else part+=char;}if(part)parts.push(part);return parts;}
@@ -5205,7 +5500,7 @@ resetHistory();
   if(persistentStorageGranted===false)setStatus('Brouillon sauvegardé, mais le navigateur peut effacer les données du site. Exporte une sauvegarde JSON pour les conserver.');
  }catch(error){console.warn('Stockage local indisponible.',error);$('historyList').textContent='Stockage local indisponible dans ce navigateur.';$('musicExportStatus').textContent='La sauvegarde locale du mode musique est indisponible : '+error.message;}
 })();
-if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=19',{updateViaCache:'none'}).catch(()=>{}));}
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=30',{updateViaCache:'none'}).catch(()=>{}));}
 const launchSplash=$('launchSplash');
 if(launchSplash&&(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
  launchSplash.classList.remove('hidden');setTimeout(()=>{launchSplash.classList.add('leaving');setTimeout(()=>{launchSplash.classList.add('hidden');launchSplash.classList.remove('leaving');},380);},900);
