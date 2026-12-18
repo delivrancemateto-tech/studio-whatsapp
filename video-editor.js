@@ -19,7 +19,10 @@
  const sceneImages=new Map();
  const sceneImageUrls=new Map();
  const imageAssetUrls=new Map();
- let state={audioBlob:null,audioName:'',srtName:'',srtText:'',scriptJson:'',title:'',visualPalette:defaultVisualPalette,timingMode:'manual',cues:[],scenes:[],audioCuts:[],imageAssets:[],subtitleStyle:'netflix',format:'portrait'};
+ function createEmptyVideoState(){
+  return{audioBlob:null,audioName:'',srtName:'',srtText:'',scriptJson:'',title:'',visualPalette:defaultVisualPalette,timingMode:'manual',cues:[],scenes:[],audioCuts:[],imageAssets:[],subtitleStyle:'netflix',format:'portrait'};
+ }
+ let state=createEmptyVideoState();
 
  function setStatus(id,message,isError=false){
   const element=$(id);
@@ -464,6 +467,15 @@ Valeurs possibles pour scenes[].type : "verse", "text" ou "image". Pour chaque s
    transaction.onabort=()=>reject(transaction.error||Error('La sauvegarde locale du projet vidéo a été annulée.'));
   });
   setStatus('videoProjectStorageStatus','Projet et médias enregistrés localement sur cet appareil.');
+ }
+ async function deleteSavedProject(){
+  const database=await openDatabase();
+  await new Promise((resolve,reject)=>{
+   const transaction=database.transaction('projects','readwrite'),request=transaction.objectStore('projects').delete(projectKey);
+   transaction.oncomplete=resolve;
+   transaction.onerror=()=>reject(transaction.error||request.error||Error('Échec de la suppression du projet vidéo enregistré.'));
+   transaction.onabort=()=>reject(transaction.error||Error('La suppression du projet vidéo enregistré a été annulée.'));
+  });
  }
  function scheduleSave(){
   invalidateExport();
@@ -973,6 +985,37 @@ Valeurs possibles pour scenes[].type : "verse", "text" ou "image". Pour chaque s
    return false;
   }
  }
+ async function clearVideoProject(){
+  if(exporting){setStatus('videoProjectStorageStatus','Attends la fin de l’export avant de vider le projet vidéo.',true);return;}
+  if(!window.confirm('Vider entièrement le projet vidéo ? Cela supprimera de l’application son audio, son SRT, son script, ses scènes, ses images importées, ses coupes et son aperçu d’export. Les fichiers vidéo déjà téléchargés resteront dans tes téléchargements. Les autres créations ne seront pas touchées.'))return;
+  clearTimeout(saveTimer);saveTimer=0;
+  try{await deleteSavedProject();}
+  catch(error){setStatus('videoProjectStorageStatus',`Impossible de vider le projet vidéo : ${error.message}`,true);return;}
+  const audio=$('videoAudio');
+  audio.pause();audio.removeAttribute('src');audio.load();audio.hidden=true;
+  resetObjectUrl();
+  for(const url of sceneImageUrls.values())URL.revokeObjectURL(url);
+  for(const url of imageAssetUrls.values())URL.revokeObjectURL(url);
+  sceneImageUrls.clear();sceneImages.clear();imageAssetUrls.clear();
+  invalidateExport();
+  state=createEmptyVideoState();audioDuration=0;
+  $('videoAudioFile').value='';$('videoSrtFile').value='';$('videoImageLibraryFiles').value='';$('videoSceneImage').value='';
+  $('videoSrtSource').value='';$('videoScriptJson').value='';$('videoPromptText').value='';
+  $('videoVisualPalette').value=defaultVisualPalette;$('videoSubtitleStyle').value='netflix';$('videoFormat').value='portrait';
+  $('videoSceneType').value='verse';$('videoSceneHeading').value='';$('videoSceneReference').value='';$('videoSceneBody').value='';
+  $('videoCutStart').value='';$('videoCutEnd').value='';$('videoCutReason').value='';
+  $('videoPreviewSeek').value='0';$('videoPreviewSeek').max='0';$('videoPreviewTime').textContent='0:00 / 0:00';
+  $('videoPreviewPlay').textContent='▶ Lire l’aperçu';$('videoExportProgress').value=0;$('videoExportProgress').hidden=true;
+  $('videoAudioCutEditor').open=false;$('videoSrtEditor').open=false;
+  updateSceneFields();renderImageLibrary();renderAudioCutList();setCanvasFormat();renderSceneList();
+  setStatus('videoAudioInfo','Aucune piste audio sélectionnée.');
+  setStatus('videoSrtInfo','Aucun SRT importé.');
+  setStatus('videoScriptStatus','Projet vidéo vidé. Tu peux commencer un nouveau montage.');
+  setStatus('videoImageLibraryStatus','');
+  setStatus('videoImagePromptStatus','');
+  setStatus('videoAudioCutStatus','');
+  setStatus('videoProjectStorageStatus','Projet vidéo vidé : ses médias et son contenu sauvegardé ont été supprimés de cet appareil.');
+ }
  function bindEvents(){
   $('videoAudioFile').addEventListener('change',event=>{
    const file=event.target.files[0];if(!file)return;
@@ -1017,6 +1060,7 @@ Valeurs possibles pour scenes[].type : "verse", "text" ou "image". Pour chaque s
   $('addVideoAudioCut').addEventListener('click',addAudioCut);
   $('copyVideoPrompt').addEventListener('click',copyPrompt);
   $('loadVideoScript').addEventListener('click',applyVideoScript);
+  $('clearVideoProject').addEventListener('click',()=>clearVideoProject().catch(error=>setStatus('videoProjectStorageStatus',`Impossible de vider le projet vidéo : ${error.message}`,true)));
   $('videoVisualPalette').addEventListener('input',()=>{
    state.visualPalette=$('videoVisualPalette').value.trim()||defaultVisualPalette;
    renderVideoImagePrompts();
