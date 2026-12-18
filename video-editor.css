@@ -1,0 +1,60 @@
+body.video-editor-mode main{grid-template-columns:minmax(0,1fr);justify-content:center}
+body.video-editor-mode .preview-wrap{display:none!important}
+body.video-editor-mode #editor{width:100%;max-width:1280px;margin:0 auto}
+body.video-editor-mode #editor>.panel{width:100%}
+.video-editor-heading{margin-bottom:16px}
+.video-editor-heading h2{margin:0 0 6px;font-size:20px}
+.video-editor-heading p,.video-editor-section .hint{color:#b9bfce;font-size:12px;line-height:1.55}
+.video-editor-layout{display:grid;grid-template-columns:minmax(300px,1fr) minmax(280px,.8fr);gap:18px;align-items:start}
+.video-editor-controls{display:grid;gap:14px;min-width:0}
+.video-editor-section{display:grid;gap:8px;min-width:0;padding:13px;border:1px solid #363a48;border-radius:12px;background:#141720}
+.video-editor-section h3,.video-editor-preview h3{margin:0;font-size:15px}
+.video-editor-section label{font-size:12px;color:#d4d7e0}
+.video-editor-section input[type=file]{width:100%;padding:8px;border:1px solid #3b4050;border-radius:8px;background:#20232d;color:#eef0f5}
+.video-editor-section textarea{width:100%;min-height:84px;resize:vertical}
+.video-editor-section #videoPromptText,.video-editor-section #videoScriptJson{font:11px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}
+.video-editor-section #videoPromptText{min-height:190px}
+.video-editor-section #videoScriptJson{min-height:200px}
+.video-image-prompts{display:grid;gap:8px;padding:10px;border:1px solid #49445a;border-radius:9px;background:#191925}
+.video-image-prompts[hidden]{display:none}
+.video-image-prompts h4,.video-image-prompt-card h5{margin:0;font-size:13px}
+.video-image-prompt-list{display:grid;gap:8px}
+.video-image-prompt-card{display:grid;gap:7px;padding:9px;border:1px solid #39394a;border-radius:8px;background:#20212c}
+.video-image-prompt-card textarea{min-height:90px;font:11px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}
+.video-image-prompt-copy-buffer{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.video-editor-section audio{width:100%}
+.video-srt-editor{display:grid;gap:8px;padding:9px;border:1px solid #373b49;border-radius:9px}
+.video-srt-editor summary{cursor:pointer;font-size:12px}
+.video-srt-editor[open]{display:grid}
+.video-srt-editor textarea{min-height:170px;font:11px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}
+.video-scene-list{display:grid;gap:8px}
+.video-scene-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px;border:1px solid #373b49;border-radius:9px;background:#1a1d27}
+.video-scene-copy{min-width:0}
+.video-scene-copy strong{display:block;overflow-wrap:anywhere;font-size:12px}
+.video-scene-copy span{display:block;margin-top:3px;color:#b9bfce;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.video-scene-image-label{display:grid;gap:4px;margin-top:7px;color:#d4d7e0;font-size:11px}
+.video-scene-image-input{max-width:100%;font-size:11px}
+.video-scene-actions{display:flex;align-items:center;gap:4px}
+.video-scene-actions button{min-width:32px;padding:6px}
+.video-scene-duration{display:flex;align-items:center;gap:6px;font-size:11px;color:#c5cad6}
+.video-scene-duration input{width:82px}
+.video-preview-controls{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
+.video-preview-controls label{font-size:11px}
+.video-preview-controls input[type=range]{grid-column:1/-1;width:100%}
+.video-preview-controls .hint{grid-column:1/-1;margin:0}
+.video-editor-preview{position:sticky;top:88px;display:grid;justify-items:center;gap:10px;min-width:0;padding:13px;border:1px solid #363a48;border-radius:12px;background:#141720}
+.video-editor-preview h3{justify-self:start}
+#videoPreviewCanvas{display:block;width:min(100%,390px);max-height:68dvh;object-fit:contain;background:#090b12;border-radius:8px;box-shadow:0 8px 26px #0008}
+#videoPreviewCaption{max-width:390px;margin:0}
+#videoExportProgress{width:100%;height:12px;accent-color:#477dff}
+#videoExportResult{width:100%;max-height:60dvh;border-radius:8px;background:#080a10}
+#downloadVideoProject{display:inline-flex;justify-content:center;max-width:100%;text-align:center}
+#videoProjectStorageStatus{color:#9ba4b5;font-size:11px}
+.video-editor-status-error{color:#ff8585!important}
+@media(max-width:849px){
+ body.video-editor-mode main{grid-template-rows:minmax(0,1fr)}
+ body.video-editor-mode #editor{max-height:none;min-height:0}
+ .video-editor-layout{grid-template-columns:minmax(0,1fr)}
+ .video-editor-preview{position:static;grid-row:1}
+ #videoPreviewCanvas{width:min(100%,260px);max-height:38dvh}
+}
