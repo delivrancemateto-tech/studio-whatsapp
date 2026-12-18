@@ -2,9 +2,11 @@ body.video-editor-mode main{grid-template-columns:minmax(0,1fr);justify-content:
 body.video-editor-mode .preview-wrap{display:none!important}
 body.video-editor-mode #editor{width:100%;max-width:1280px;margin:0 auto}
 body.video-editor-mode #editor>.panel{width:100%}
-.video-editor-heading{margin-bottom:16px}
+.video-editor-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+.video-editor-heading-copy{min-width:0}
 .video-editor-heading h2{margin:0 0 6px;font-size:20px}
 .video-editor-heading p,.video-editor-section .hint{color:#b9bfce;font-size:12px;line-height:1.55}
+.video-editor-heading>button{flex:none}
 .video-editor-layout{display:grid;grid-template-columns:minmax(300px,1fr) minmax(280px,.8fr);gap:18px;align-items:start}
 .video-editor-controls{display:grid;gap:14px;min-width:0}
 .video-editor-section{display:grid;gap:8px;min-width:0;padding:13px;border:1px solid #363a48;border-radius:12px;background:#141720}
@@ -80,6 +82,8 @@ body.video-editor-mode #editor>.panel{width:100%}
 @media(max-width:849px){
  body.video-editor-mode main{grid-template-rows:minmax(0,1fr)}
  body.video-editor-mode #editor{max-height:none;min-height:0}
+ .video-editor-heading{flex-wrap:wrap}
+ .video-editor-heading>button{margin-left:auto}
  .video-editor-layout{grid-template-columns:minmax(0,1fr)}
  .video-editor-preview{position:static;grid-row:1}
  #videoPreviewCanvas{width:min(100%,300px);max-height:48dvh}
