@@ -758,7 +758,7 @@ body.ai-response-mode #aiResponseInput,body.ai-response-mode #aiResponseOutput{m
 }
 </style>
 <link rel="stylesheet" href="./sound-bank.css?v=19">
-<link rel="stylesheet" href="./video-editor.css?v=4">
+<link rel="stylesheet" href="./video-editor.css?v=5">
 </head>
 <body>
 <div id="launchSplash" class="launch-splash hidden" aria-hidden="true">
@@ -1128,8 +1128,11 @@ body.ai-response-mode #aiResponseInput,body.ai-response-mode #aiResponseOutput{m
     </div>
       <div id="tab-video" class="hidden" role="tabpanel" aria-labelledby="top-tab-video">
         <div class="video-editor-heading">
-          <h2>Créer une vidéo avec sous-titres</h2>
-          <p>Importe ton audio, colle le script préparé par l’IA, puis vérifie les scènes et les coupes. L’aperçu et l’export sautent les passages retirés et affichent la durée raccourcie.</p>
+          <div class="video-editor-heading-copy">
+            <h2>Créer une vidéo avec sous-titres</h2>
+            <p>Importe ton audio, colle le script préparé par l’IA, puis vérifie les scènes et les coupes. L’aperçu et l’export sautent les passages retirés et affichent la durée raccourcie.</p>
+          </div>
+          <button id="clearVideoProject" class="danger" type="button" title="Supprimer le contenu et les médias du projet vidéo">Vider le projet vidéo</button>
         </div>
         <div class="video-editor-layout">
           <div class="video-editor-controls">
@@ -1158,7 +1161,7 @@ body.ai-response-mode #aiResponseInput,body.ai-response-mode #aiResponseOutput{m
               <label for="videoSrtFile">Importer le fichier SRT brut (facultatif)</label>
               <input id="videoSrtFile" class="video-editor-input" type="file" accept=".srt,text/plain">
               <p id="videoSrtInfo" class="hint" role="status">Le SRT importé sera inclus dans le prompt copié pour l’IA et servira aussi de sous-titres de départ.</p>
-              <details class="video-srt-editor">
+              <details id="videoSrtEditor" class="video-srt-editor">
                 <summary>Consulter ou adapter le SRT importé</summary>
                 <p class="hint">Modifie le SRT ci-dessous, puis applique-le pour actualiser les sous-titres. Les numéros, minutages et textes doivent garder le format SRT.</p>
                 <textarea id="videoSrtSource" class="video-editor-input" rows="10" spellcheck="false" aria-label="Texte SRT à adapter" placeholder="Le contenu du SRT importé apparaîtra ici."></textarea>
@@ -1686,7 +1689,7 @@ body.ai-response-mode #aiResponseInput,body.ai-response-mode #aiResponseOutput{m
 </dialog>
 <script src="./vendor/html2canvas.min.js"></script>
 <script src="./sound-bank.js?v=18"></script>
-<script src="./video-editor.js?v=13"></script>
+<script src="./video-editor.js?v=14"></script>
 <script>
 const $=id=>document.getElementById(id);
 const isSermonOutput=new URLSearchParams(location.search).get('presentation')==='output';
@@ -5529,7 +5532,7 @@ resetHistory();
   if(persistentStorageGranted===false)setStatus('Brouillon sauvegardé, mais le navigateur peut effacer les données du site. Exporte une sauvegarde JSON pour les conserver.');
  }catch(error){console.warn('Stockage local indisponible.',error);$('historyList').textContent='Stockage local indisponible dans ce navigateur.';$('musicExportStatus').textContent='La sauvegarde locale du mode musique est indisponible : '+error.message;}
 })();
-if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=34',{updateViaCache:'none'}).catch(()=>{}));}
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=35',{updateViaCache:'none'}).catch(()=>{}));}
 const launchSplash=$('launchSplash');
 if(launchSplash&&(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
  launchSplash.classList.remove('hidden');setTimeout(()=>{launchSplash.classList.add('leaving');setTimeout(()=>{launchSplash.classList.add('hidden');launchSplash.classList.remove('leaving');},380);},900);
