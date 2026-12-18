@@ -758,7 +758,7 @@ body.ai-response-mode #aiResponseInput,body.ai-response-mode #aiResponseOutput{m
 }
 </style>
 <link rel="stylesheet" href="./sound-bank.css?v=19">
-<link rel="stylesheet" href="./video-editor.css?v=2">
+<link rel="stylesheet" href="./video-editor.css?v=4">
 </head>
 <body>
 <div id="launchSplash" class="launch-splash hidden" aria-hidden="true">
@@ -1129,7 +1129,7 @@ body.ai-response-mode #aiResponseInput,body.ai-response-mode #aiResponseOutput{m
       <div id="tab-video" class="hidden" role="tabpanel" aria-labelledby="top-tab-video">
         <div class="video-editor-heading">
           <h2>Créer une vidéo avec sous-titres</h2>
-          <p>Importe ton audio, demande à une IA de préparer un script de montage avec le prompt de l’app, puis colle le résultat ici. L’app transforme ce script en scènes et sous-titres synchronisés.</p>
+          <p>Importe ton audio, colle le script préparé par l’IA, puis vérifie les scènes et les coupes. L’aperçu et l’export sautent les passages retirés et affichent la durée raccourcie.</p>
         </div>
         <div class="video-editor-layout">
           <div class="video-editor-controls">
@@ -1139,11 +1139,27 @@ body.ai-response-mode #aiResponseInput,body.ai-response-mode #aiResponseOutput{m
               <input id="videoAudioFile" class="video-editor-input" type="file" accept="audio/*">
               <audio id="videoAudio" controls preload="metadata" hidden></audio>
               <p id="videoAudioInfo" class="hint" role="status">Aucune piste audio sélectionnée.</p>
-              <label for="videoSrtFile">Importer un SRT directement (facultatif)</label>
+              <details id="videoAudioCutEditor" class="video-audio-cut-editor">
+                <summary>Couper une publicité ou un passage (facultatif)</summary>
+                <p class="hint">Le script IA peut proposer les passages à retirer. Tu peux aussi marquer le début et la fin pendant l’écoute ou saisir les temps en secondes. Les coupes raccourcissent l’aperçu et la vidéo exportée ; l’audio original reste intact.</p>
+                <div class="video-audio-cut-form">
+                  <div><label for="videoCutStart">Début (secondes)</label><input id="videoCutStart" class="video-editor-input" type="number" min="0" step="0.1" placeholder="ex. 45"></div>
+                  <button id="videoCutMarkStart" type="button" disabled>Début à la position actuelle</button>
+                  <div><label for="videoCutEnd">Fin (secondes)</label><input id="videoCutEnd" class="video-editor-input" type="number" min="0" step="0.1" placeholder="ex. 62"></div>
+                  <button id="videoCutMarkEnd" type="button" disabled>Fin à la position actuelle</button>
+                </div>
+                <label for="videoCutReason">Motif (facultatif)</label>
+                <input id="videoCutReason" class="video-editor-input" type="text" maxlength="120" placeholder="Publicité, appel à l’abonnement…">
+                <button id="addVideoAudioCut" type="button">Ajouter cette coupe</button>
+                <div id="videoAudioCutList" class="video-audio-cut-list" aria-label="Passages audio à retirer"></div>
+                <p id="videoAudioCutSummary" class="hint" role="status">Importe l’audio pour afficher la durée finale après les coupes.</p>
+                <p id="videoAudioCutStatus" class="hint" role="status" aria-live="polite"></p>
+              </details>
+              <label for="videoSrtFile">Importer le fichier SRT brut (facultatif)</label>
               <input id="videoSrtFile" class="video-editor-input" type="file" accept=".srt,text/plain">
-              <p id="videoSrtInfo" class="hint" role="status">Facultatif : les sous-titres peuvent aussi être fournis dans le script JSON de l’IA.</p>
+              <p id="videoSrtInfo" class="hint" role="status">Le SRT importé sera inclus dans le prompt copié pour l’IA et servira aussi de sous-titres de départ.</p>
               <details class="video-srt-editor">
-                <summary>Adapter un SRT importé directement (facultatif)</summary>
+                <summary>Consulter ou adapter le SRT importé</summary>
                 <p class="hint">Modifie le SRT ci-dessous, puis applique-le pour actualiser les sous-titres. Les numéros, minutages et textes doivent garder le format SRT.</p>
                 <textarea id="videoSrtSource" class="video-editor-input" rows="10" spellcheck="false" aria-label="Texte SRT à adapter" placeholder="Le contenu du SRT importé apparaîtra ici."></textarea>
                 <button id="applyVideoSrt" type="button">Appliquer les modifications du SRT</button>
@@ -1151,11 +1167,19 @@ body.ai-response-mode #aiResponseInput,body.ai-response-mode #aiResponseOutput{m
             </section>
             <section class="video-editor-section" aria-labelledby="videoPromptTitle">
               <h3 id="videoPromptTitle">2. Demander un script de montage à une IA</h3>
-              <p class="hint">Copie le prompt, colle-le dans l’IA de ton choix, puis ajoute le texte de ton SRT. Demande à l’IA de retourner uniquement le JSON prévu pour l’application.</p>
+              <p class="hint">Le prompt copié est du texte pur : il contient le contenu du SRT, les identifiants et les descriptions des images. Aucun fichier ni image n’est joint ; l’IA choisit les images à partir de leur description.</p>
+              <details id="videoImageLibrary" class="video-image-library" open>
+                <summary>Importer des images déjà préparées pour l’IA</summary>
+                <p class="hint">Ajoute une ou plusieurs images, puis décris ce qu’elles montrent. Seuls leurs identifiants et descriptions seront écrits dans le prompt en texte ; les fichiers restent dans l’application. L’IA choisira les images adaptées et indiquera leur identifiant dans le JSON.</p>
+                <label for="videoImageLibraryFiles">Importer des images précréées</label>
+                <input id="videoImageLibraryFiles" class="video-editor-input" type="file" accept="image/*" multiple>
+                <div id="videoImageLibraryList" class="video-image-library-list" aria-label="Images précréées disponibles"></div>
+                <p id="videoImageLibraryStatus" class="hint" role="status" aria-live="polite"></p>
+              </details>
               <label for="videoVisualPalette">Palette de couleurs des affiches et des images</label>
               <input id="videoVisualPalette" class="video-editor-input" type="text" maxlength="240" value="Bleu nuit (#1c3150), or doux (#f0cf86) et blanc ; contraste élevé.">
               <p class="hint">Cette palette sera ajoutée au prompt. L’IA pourra varier entre les modèles d’affiche existants, sans être limitée à un seul style. Tu peux modifier les couleurs avant de copier le prompt.</p>
-              <button id="copyVideoPrompt" type="button" class="primary">Copier le prompt de montage vidéo</button>
+              <button id="copyVideoPrompt" type="button" class="primary">Copier le prompt avec le SRT et les images décrites</button>
               <textarea id="videoPromptText" rows="9" readonly aria-label="Prompt de montage vidéo généré par l’application"></textarea>
               <label for="videoScriptJson">Coller ici le script JSON obtenu avec l’IA</label>
               <textarea id="videoScriptJson" class="video-editor-input" rows="12" spellcheck="false" placeholder='{"title":"Mon montage","scenes":[...],"subtitles":[...]}'></textarea>
@@ -1163,7 +1187,7 @@ body.ai-response-mode #aiResponseInput,body.ai-response-mode #aiResponseOutput{m
               <p id="videoScriptStatus" class="hint" role="status" aria-live="polite">Le script doit contenir les scènes visuelles et les sous-titres minutés.</p>
               <div id="videoImagePromptPanel" class="video-image-prompts" hidden>
                 <h4>Prompts des images illustratives</h4>
-                <p class="hint">Chaque proposition indique quand l’image apparaît, pendant combien de temps, et reprend la palette choisie. Copie les prompts pour créer tes images dans l’IA de ton choix.</p>
+                <p class="hint">Copie chaque prompt dans ton générateur d’images, puis importe ici l’image obtenue directement depuis sa carte. Elle sera ajoutée à la scène correspondante. Le prompt seul n’est pas une image.</p>
                 <button id="copyAllVideoImagePrompts" type="button">Copier tous les prompts avec leurs minutages</button>
                 <div id="videoImagePromptList" class="video-image-prompt-list"></div>
                 <p id="videoImagePromptStatus" class="hint" role="status" aria-live="polite"></p>
@@ -1196,6 +1220,11 @@ body.ai-response-mode #aiResponseInput,body.ai-response-mode #aiResponseOutput{m
             </section>
             <section class="video-editor-section" aria-labelledby="videoExportTitle">
               <h3 id="videoExportTitle">4. Prévisualiser et exporter</h3>
+              <label for="videoSubtitleStyle">Style professionnel des sous-titres</label>
+              <select id="videoSubtitleStyle" class="video-editor-input">
+                <option value="netflix">Netflix · texte blanc sur fond sombre</option>
+                <option value="youtube">YouTube · texte blanc avec contour noir</option>
+              </select>
               <label for="videoFormat">Format de la vidéo</label>
               <select id="videoFormat" class="video-editor-input">
                 <option value="portrait">Vertical · 9:16</option>
@@ -1209,7 +1238,7 @@ body.ai-response-mode #aiResponseInput,body.ai-response-mode #aiResponseOutput{m
               </div>
               <button id="exportVideoProject" type="button" class="primary" disabled>Créer la vidéo complète</button>
               <progress id="videoExportProgress" max="1" value="0" hidden></progress>
-              <p id="videoExportStatus" class="hint" role="status" aria-live="polite">Importe l’audio, puis colle le script JSON obtenu avec le prompt de montage.</p>
+              <p id="videoExportStatus" class="hint" role="status" aria-live="polite">Importe l’audio et un SRT, ou colle le script JSON obtenu avec le prompt de montage.</p>
               <p id="videoProjectStorageStatus" role="status">Le projet et ses médias seront enregistrés localement sur cet appareil.</p>
               <video id="videoExportResult" controls playsinline hidden></video>
               <a id="downloadVideoProject" class="button primary hidden" download>Télécharger la vidéo</a>
@@ -1219,7 +1248,7 @@ body.ai-response-mode #aiResponseInput,body.ai-response-mode #aiResponseOutput{m
           <section class="video-editor-preview" aria-label="Aperçu du montage">
             <h3>Aperçu du montage</h3>
             <canvas id="videoPreviewCanvas" width="1080" height="1920" aria-label="Aperçu de la scène et du sous-titre au temps choisi"></canvas>
-            <p id="videoPreviewCaption" class="hint">Les sous-titres SRT apparaîtront ici au moment correspondant.</p>
+            <p id="videoPreviewCaption" class="hint">Les sous-titres du script apparaîtront ici au moment correspondant.</p>
           </section>
         </div>
       </div>
@@ -1657,7 +1686,7 @@ body.ai-response-mode #aiResponseInput,body.ai-response-mode #aiResponseOutput{m
 </dialog>
 <script src="./vendor/html2canvas.min.js"></script>
 <script src="./sound-bank.js?v=18"></script>
-<script src="./video-editor.js?v=9"></script>
+<script src="./video-editor.js?v=13"></script>
 <script>
 const $=id=>document.getElementById(id);
 const isSermonOutput=new URLSearchParams(location.search).get('presentation')==='output';
@@ -5500,7 +5529,7 @@ resetHistory();
   if(persistentStorageGranted===false)setStatus('Brouillon sauvegardé, mais le navigateur peut effacer les données du site. Exporte une sauvegarde JSON pour les conserver.');
  }catch(error){console.warn('Stockage local indisponible.',error);$('historyList').textContent='Stockage local indisponible dans ce navigateur.';$('musicExportStatus').textContent='La sauvegarde locale du mode musique est indisponible : '+error.message;}
 })();
-if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=30',{updateViaCache:'none'}).catch(()=>{}));}
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=34',{updateViaCache:'none'}).catch(()=>{}));}
 const launchSplash=$('launchSplash');
 if(launchSplash&&(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
  launchSplash.classList.remove('hidden');setTimeout(()=>{launchSplash.classList.add('leaving');setTimeout(()=>{launchSplash.classList.add('hidden');launchSplash.classList.remove('leaving');},380);},900);
